@@ -2,7 +2,7 @@
 // Statistiques financières par session.
 //
 // Calcule pour chaque session terminée d'une année :
-//   - CA HT total (somme des montantHT des stagiaires)
+//   - CA HT total (montantHT du stagiaire si renseigné, sinon prix catalogue formation)
 //   - Coût sous-traitance HT (trainerFeeAmount si formateur externe)
 //   - Marge brute = CA - coût ST
 //   - Marge en % du CA
@@ -14,6 +14,21 @@
 // ============================================================================
 
 import prisma from "./db";
+
+/**
+ * CA HT d'un stagiaire pour les agrégats financiers (BPF + page Finances).
+ * Règle unique, alignée sur la facturation réelle du devis (cf. prixHtFacture
+ * dans trainee-documents.ts) : on prend le montant HT contractualisé propre au
+ * stagiaire s'il est renseigné (> 0), sinon le prix catalogue de la formation.
+ * Comme montantHT n'est aujourd'hui jamais saisi via l'UI, c'est en pratique le
+ * prix de la formation qui s'applique — sans ce fallback le CA restait à 0 €.
+ */
+export function caHtStagiaire(
+  montantHT: number | null | undefined,
+  prixHtFormation: number
+): number {
+  return montantHT && montantHT > 0 ? montantHT : prixHtFormation;
+}
 
 export interface SessionFinanceRow {
   sessionId: string;
@@ -67,7 +82,7 @@ export async function getFinancialStats(
       dateDebut: true,
       dateFin: true,
       trainerFeeAmount: true,
-      formation: { select: { code: true, nomLong: true } },
+      formation: { select: { code: true, nomLong: true, prixHT: true } },
       trainer: { select: { prenom: true, nom: true, isExternal: true } },
       trainees: { where: { isTest: false }, select: { montantHT: true } },
     },
@@ -79,7 +94,7 @@ export async function getFinancialStats(
   let externalSessionsCount = 0;
 
   const rows: SessionFinanceRow[] = sessions.map((s) => {
-    const caHt = s.trainees.reduce((sum, t) => sum + (t.montantHT ?? 0), 0);
+    const caHt = s.trainees.reduce((sum, t) => sum + caHtStagiaire(t.montantHT, s.formation.prixHT), 0);
     // Le coût ST n'est compté que si le formateur est EXTERNE.
     // Pour un formateur interne, `trainerFeeAmount` doit rester null ; si
     // une valeur résiduelle existe (formateur passé d'externe à interne

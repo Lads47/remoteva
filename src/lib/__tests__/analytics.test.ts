@@ -272,8 +272,8 @@ describe("BPF : stagiaires réellement formés", () => {
       attendances: Array.from({ length: presences }, (_, i) => ({ id: `a${i}` })),
     });
     prismaMock.session.findMany.mockResolvedValue([
-      { id: "ia", formationId: "fIA", formation: { code: "IAN1", nomLong: "IA", dureeJours: 1 }, trainees: [stagiaire("devis_envoye", 0)] },
-      { id: "vmix", formationId: "fV", formation: { code: "vMixV1", nomLong: "vMix", dureeJours: 5 }, trainees: [stagiaire("termine", 10)] },
+      { id: "ia", formationId: "fIA", formation: { code: "IAN1", nomLong: "IA", dureeJours: 1, prixHT: 900 }, trainees: [stagiaire("devis_envoye", 0)] },
+      { id: "vmix", formationId: "fV", formation: { code: "vMixV1", nomLong: "vMix", dureeJours: 5, prixHT: 2500 }, trainees: [stagiaire("termine", 10)] },
     ]);
     const bpf = await getBpfStats(2026);
     expect(bpf.totalTrainees).toBe(1);
@@ -281,5 +281,24 @@ describe("BPF : stagiaires réellement formés", () => {
     expect(bpf.totalFormations).toBe(1);
     expect(bpf.byFormation.map((f) => f.code)).toEqual(["vMixV1"]);
     expect(bpf.totalHeuresStagiaires).toBe(35);
+  });
+
+  it("CA HT : montantHT du stagiaire si renseigné, sinon prix catalogue formation", async () => {
+    const stagiaire = (montantHT: number | null) => ({
+      status: "termine", psh: false, statutActuel: "Salarié", inscriptionType: "entreprise",
+      modeFinancement: "OPCO", opcoDetecte: "", montantHT,
+      attendances: [{ id: "a1" }],
+    });
+    prismaMock.session.findMany.mockResolvedValue([
+      {
+        id: "vmix", formationId: "fV",
+        formation: { code: "vMixV1", nomLong: "vMix", dureeJours: 1, prixHT: 1200 },
+        // 1 sans montant → 1200 (prix catalogue) ; 1 avec montant → 900
+        trainees: [stagiaire(null), stagiaire(900)],
+      },
+    ]);
+    const bpf = await getBpfStats(2026);
+    expect(bpf.totalCaHt).toBe(2100);
+    expect(bpf.byFormation[0].ca).toBe(2100);
   });
 });

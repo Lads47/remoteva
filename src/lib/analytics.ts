@@ -12,6 +12,7 @@
 import prisma from "./db";
 import { getComplaintStats, type ComplaintStats } from "./complaint";
 import { computeObjectifs } from "./pedagogy";
+import { caHtStagiaire } from "./finances";
 
 const EXCLUDED_SESSION_STATUSES = ["cancelled"];
 const NPS_QUESTION_CHAUD = "recommandation_nps";
@@ -434,7 +435,7 @@ export interface BpfBreakdown {
   key: string;
   count: number;       // nombre de stagiaires
   heures: number;      // heures-stagiaires réalisées
-  ca: number;          // chiffre d'affaires HT (somme montantHT)
+  ca: number;          // chiffre d'affaires HT (montantHT du stagiaire, sinon prix catalogue formation)
 }
 
 export interface BpfFormationRow {
@@ -485,7 +486,7 @@ export async function getBpfStats(year: number): Promise<BpfStats> {
     select: {
       id: true,
       formationId: true,
-      formation: { select: { code: true, nomLong: true, dureeJours: true } },
+      formation: { select: { code: true, nomLong: true, dureeJours: true, prixHT: true } },
       trainees: {
         where: { isTest: false },
         select: {
@@ -556,7 +557,12 @@ export async function getBpfStats(year: number): Promise<BpfStats> {
       totalHeuresStagiaires += heuresStagiaire;
       totalHeuresStagiairesNominales += heuresNominalesParStagiaire;
 
-      const ca = t.montantHT ?? 0;
+      // CA HT : montant contractualisé propre au stagiaire s'il est renseigné,
+      // sinon prix catalogue de la formation (même règle que la facturation du
+      // devis, cf. prixHtFacture dans trainee-documents.ts). Sans ce fallback,
+      // le BPF restait à 0 € tant qu'aucun montantHT n'était saisi — or il ne
+      // l'est jamais via l'UI aujourd'hui.
+      const ca = caHtStagiaire(t.montantHT, s.formation.prixHT);
       totalCaHt += ca;
 
       // Par formation

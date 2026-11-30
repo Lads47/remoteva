@@ -15,7 +15,7 @@ function fakeSession(overrides: Record<string, unknown> = {}) {
     dateDebut: new Date("2026-03-01"),
     dateFin: new Date("2026-03-05"),
     trainerFeeAmount: null,
-    formation: { code: "OBS", nomLong: "Maîtriser OBS Studio" },
+    formation: { code: "OBS", nomLong: "Maîtriser OBS Studio", prixHT: 0 },
     trainer: { prenom: "Jean", nom: "Dupont", isExternal: false },
     trainees: [{ montantHT: 1000 }, { montantHT: 500 }],
     ...overrides,
@@ -77,6 +77,7 @@ describe("getFinancialStats", () => {
 
   it("margePct null quand le CA est 0 (pas de division par zéro)", async () => {
     prismaMock.session.findMany.mockResolvedValue([
+      // prixHT catalogue 0 → fallback à 0 pour les stagiaires sans montantHT
       fakeSession({ trainees: [{ montantHT: null }, { montantHT: 0 }] }),
     ]);
 
@@ -85,6 +86,20 @@ describe("getFinancialStats", () => {
     expect(stats.sessions[0].caHt).toBe(0);
     expect(stats.sessions[0].margePct).toBeNull();
     expect(stats.margeMoyennePct).toBeNull();
+  });
+
+  it("CA = prix catalogue formation quand montantHT non renseigné (fallback)", async () => {
+    prismaMock.session.findMany.mockResolvedValue([
+      fakeSession({
+        formation: { code: "OBS", nomLong: "Maîtriser OBS Studio", prixHT: 800 },
+        // 2 stagiaires sans montant → 2 × 800 (prix catalogue) ; 1 avec montant → 1200
+        trainees: [{ montantHT: null }, { montantHT: 0 }, { montantHT: 1200 }],
+      }),
+    ]);
+
+    const stats = await getFinancialStats(2026);
+
+    expect(stats.sessions[0].caHt).toBe(2800);
   });
 
   it("session sans formateur assigné → pas externe, coût 0", async () => {

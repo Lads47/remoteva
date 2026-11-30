@@ -363,9 +363,10 @@ export default function FinancesPage() {
             className="text-xs font-jetbrains mt-4"
             style={{ color: "#727485" }}
           >
-            ℹ️ Le CA HT est calculé à partir du champ <em>montantHT</em> de chaque
-            stagiaire. Les coûts de sous-traitance ne sont comptés que pour les
-            sessions assignées à un formateur externe (Qualiopi ind. 27).
+            ℹ️ Le CA HT par stagiaire = son montant HT contractualisé s&apos;il est
+            renseigné, sinon le prix catalogue de la formation. Les coûts de
+            sous-traitance ne sont comptés que pour les sessions assignées à un
+            formateur externe (Qualiopi ind. 27).
           </p>
         </>
       )}
