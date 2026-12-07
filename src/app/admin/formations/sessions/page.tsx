@@ -329,13 +329,18 @@ function SessionsPageInner() {
         contractGenerated?: boolean;
         contractSkipReason?: string;
         emailSent?: boolean;
+        procedureAttached?: boolean;
         error?: string;
       }>(`/api/admin/sessions/${s.id}/regenerate-trainer-contract`, {
         method: "POST",
         body: { trainerFeeAmount: amount },
       });
       let msg = "Contrat ST ";
-      if (data.contractGenerated) msg += "généré + mail envoyé ✓";
+      if (data.contractGenerated) {
+        msg += data.procedureAttached
+          ? "généré + mail envoyé avec la procédure violences ✓"
+          : "généré + mail envoyé ✓ — ⚠ SANS la procédure violences (ID non configuré ou fichier inaccessible, voir Paramètres communs → Drive)";
+      }
       else if (data.contractSkipReason) msg += `non généré : ${data.contractSkipReason}`;
       else if (data.emailSent) msg += "mail envoyé (sans PJ)";
       else msg += `erreur : ${data.error || "?"}`;
@@ -373,7 +378,13 @@ function SessionsPageInner() {
     );
     if (to === null) return; // Annulé
     try {
-      const data = await apiFetch<{ success?: boolean; previewSentTo?: string; filename?: string; error?: string }>(
+      const data = await apiFetch<{
+        success?: boolean;
+        previewSentTo?: string;
+        filename?: string;
+        procedureAttached?: boolean;
+        error?: string;
+      }>(
         `/api/admin/sessions/${s.id}/preview-trainer-contract`,
         {
           method: "POST",
@@ -383,7 +394,9 @@ function SessionsPageInner() {
       setFeedback({
         type: data.success ? "success" : "error",
         msg: data.success
-          ? `Prévisualisation envoyée à ${data.previewSentTo} ✓ (formateur non notifié)`
+          ? `Prévisualisation envoyée à ${data.previewSentTo} ✓ (formateur non notifié)${
+              data.procedureAttached ? "" : " — ⚠ SANS la procédure violences (voir Paramètres communs → Drive)"
+            }`
           : `Erreur : ${data.error || "?"}`,
       });
       setTimeout(() => setFeedback(null), 6000);

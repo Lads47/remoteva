@@ -135,6 +135,7 @@ export async function generateAndSendTrainerContract(
   emailSent?: boolean;
   contractGenerated?: boolean;
   contractSkipReason?: string;
+  procedureAttached?: boolean;
   error?: string;
 }> {
   try {
@@ -165,7 +166,7 @@ export async function generateAndSendTrainerContract(
       return { ok: false, error: "Montant HT manquant ou nul" };
     }
 
-    const { generateExternalTrainerContract } = await import("./trainer-contract");
+    const { generateExternalTrainerContract, loadProcedureViolencesPdf } = await import("./trainer-contract");
     const contract = await generateExternalTrainerContract(sessionId, amount);
     if (!contract.ok) {
       return { ok: false, error: contract.error };
@@ -173,6 +174,10 @@ export async function generateAndSendTrainerContract(
     if (contract.skipped || !contract.pdfBuffer || !contract.pdfFilename) {
       return { ok: true, contractGenerated: false, contractSkipReason: contract.skipReason };
     }
+
+    // Procédure violences/harcèlement : le contrat (art. 2, point 9) la déclare
+    // remise avec lui. Best-effort : si elle manque, le contrat part quand même.
+    const procedure = await loadProcedureViolencesPdf();
 
     const base = process.env.PUBLIC_BASE_URL || "https://evaremote.com";
     const sessionUrl = `${base}/formateur/sessions/${session.id}?token=${encodeURIComponent(session.trainer.magicToken)}`;
@@ -188,8 +193,16 @@ export async function generateAndSendTrainerContract(
       contractPdfBuffer: contract.pdfBuffer,
       contractPdfFilename: contract.pdfFilename,
       sessionUrl,
+      procedurePdfBuffer: procedure?.buffer,
+      procedurePdfFilename: procedure?.filename,
     });
-    return { ok: true, emailSent: res.success, error: res.error, contractGenerated: true };
+    return {
+      ok: true,
+      emailSent: res.success,
+      error: res.error,
+      contractGenerated: true,
+      procedureAttached: Boolean(procedure),
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Erreur inconnue";
     console.warn(`[generateAndSendTrainerContract] échec sessionId=${sessionId}:`, msg);

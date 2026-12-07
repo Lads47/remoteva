@@ -19,11 +19,12 @@
 // ============================================================================
 
 import prisma from "./db";
-import { getDriveDefaultTemplates } from "./appConfig";
+import { getDriveAttachments, getDriveDefaultTemplates } from "./appConfig";
 import {
   copyDriveFile,
   exportDriveDocAsPdf,
   findOrCreateFolder,
+  getFileAsPdf,
   isDriveConfigured,
   trashFile,
 } from "./google-drive";
@@ -41,6 +42,32 @@ export interface TrainerContractResult {
   error?: string;
   skipped?: boolean;
   skipReason?: string;
+}
+
+/**
+ * Récupère la procédure de prévention des violences, du harcèlement et des
+ * discriminations (AppConfig drive.attachments.procedureViolences), à joindre
+ * au contrat de sous-traitance : l'article 2, point 9 du contrat la déclare
+ * « remise avec le présent contrat » (Qualiopi V10 ind. 12).
+ *
+ * Best-effort : renvoie null (avec un warning en log) si l'ID n'est pas
+ * configuré ou si le fichier est inaccessible — le contrat part quand même,
+ * et l'appelant le signale à l'admin via `procedureAttached: false`.
+ */
+export async function loadProcedureViolencesPdf(): Promise<{ buffer: Buffer; filename: string } | null> {
+  try {
+    if (!isDriveConfigured()) return null;
+    const { procedureViolences } = await getDriveAttachments();
+    if (!procedureViolences) {
+      console.warn("[loadProcedureViolencesPdf] procédure non configurée (drive.attachments.procedureViolences)");
+      return null;
+    }
+    const pdf = await getFileAsPdf(procedureViolences);
+    return { buffer: pdf.buffer, filename: pdf.name };
+  } catch (err) {
+    console.warn("[loadProcedureViolencesPdf] récupération PDF échouée:", err);
+    return null;
+  }
 }
 
 /**

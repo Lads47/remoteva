@@ -612,6 +612,10 @@ export async function sendTrainerContractEmail(params: {
   contractPdfFilename: string;
   sessionUrl: string;
   replyTo?: string;
+  // Procédure violences / harcèlement / discriminations (art. 2, point 9 du
+  // contrat). Optionnelle : si absente, le mail part avec le contrat seul.
+  procedurePdfBuffer?: Buffer;
+  procedurePdfFilename?: string;
 }): Promise<SendEmailResult> {
   const replyTo = params.replyTo || process.env.ADMIN_NOTIFY_EMAIL;
   const safe = {
@@ -625,13 +629,31 @@ export async function sendTrainerContractEmail(params: {
   const montantFmt =
     new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(params.montantHt) +
     " € HT";
+  const hasProcedure = Boolean(params.procedurePdfBuffer && params.procedurePdfFilename);
+  const procedureLabel =
+    "notre procédure de prévention et de traitement des violences, du harcèlement et des discriminations";
+  const piecesJointesHtml = hasProcedure
+    ? `Vous trouverez <strong>en pièces jointes</strong> votre contrat de sous-traitance et ${procedureLabel}, que le contrat vous demande d'appliquer (article 2, point 9).`
+    : `Vous trouverez <strong>en pièce jointe</strong> votre contrat de sous-traitance.`;
+  const piecesJointesText = hasProcedure
+    ? `Vous trouverez en pièces jointes votre contrat de sous-traitance et ${procedureLabel}, que le contrat vous demande d'appliquer (article 2, point 9).`
+    : `Vous trouverez en pièce jointe votre contrat de sous-traitance.`;
+  const attachments: EmailAttachment[] = [
+    { filename: params.contractPdfFilename, content: params.contractPdfBuffer.toString("base64") },
+  ];
+  if (hasProcedure && params.procedurePdfBuffer && params.procedurePdfFilename) {
+    attachments.push({
+      filename: params.procedurePdfFilename,
+      content: params.procedurePdfBuffer.toString("base64"),
+    });
+  }
 
   const html = `<!DOCTYPE html>
 <html lang="fr">
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #1f2244;">
   <h1 style="font-size: 22px; margin: 0 0 16px;">Votre contrat de sous-traitance</h1>
   <p>Bonjour ${safe.prenom},</p>
-  <p>La session ci-dessous est confirmée. Vous trouverez <strong>en pièce jointe</strong> votre contrat de sous-traitance.</p>
+  <p>La session ci-dessous est confirmée. ${piecesJointesHtml}</p>
 
   <table style="border-collapse: collapse; margin: 16px 0; background: #f8fafc; border-radius: 8px; padding: 12px; width: 100%;">
     <tr><td style="padding: 8px 12px; color: #727485; width: 40%;">Formation</td><td style="padding: 8px 12px;"><strong>${safe.formation}</strong></td></tr>
@@ -658,7 +680,7 @@ export async function sendTrainerContractEmail(params: {
 
   const text = `Bonjour ${params.prenom},
 
-La session ci-dessous est confirmée. Vous trouverez en pièce jointe votre contrat de sous-traitance.
+La session ci-dessous est confirmée. ${piecesJointesText}
 
 Formation : ${params.formationNomLong}
 Code session : ${params.sessionCode}
@@ -684,12 +706,7 @@ Les Ateliers du Stream`;
     html,
     text,
     replyTo,
-    attachments: [
-      {
-        filename: params.contractPdfFilename,
-        content: params.contractPdfBuffer.toString("base64"),
-      },
-    ],
+    attachments,
   });
 }
 

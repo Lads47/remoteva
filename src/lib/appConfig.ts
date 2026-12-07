@@ -76,6 +76,10 @@ export interface DriveDefaultTemplates {
 export interface DriveAttachments {
   cgv?: string;          // ID du fichier PDF des CGV (Conditions Générales de Vente)
   ri?: string;           // ID du fichier PDF du Règlement Intérieur de l'OF
+  // ID de la procédure de prévention des violences, du harcèlement et des
+  // discriminations (Qualiopi V10 ind. 12), jointe au contrat de sous-traitance
+  // formateur (article 2, point 9). PDF ou Google Doc (exporté en PDF à l'envoi).
+  procedureViolences?: string;
 }
 
 export async function getSellsyPipelineId(): Promise<number | null> {
@@ -132,5 +136,8 @@ export async function setDriveAttachments(attachments: DriveAttachments): Promis
   const cleaned: DriveAttachments = {};
   if (attachments.cgv?.trim()) cleaned.cgv = attachments.cgv.trim();
   if (attachments.ri?.trim()) cleaned.ri = attachments.ri.trim();
+  if (attachments.procedureViolences?.trim()) {
+    cleaned.procedureViolences = attachments.procedureViolences.trim();
+  }
   await setJsonConfig(CONFIG_KEYS.DRIVE_ATTACHMENTS, cleaned);
 }

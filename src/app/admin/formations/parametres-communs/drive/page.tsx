@@ -16,6 +16,7 @@ interface Templates {
 interface Attachments {
   cgv?: string;
   ri?: string;
+  procedureViolences?: string;
 }
 
 export default function DriveConfigPage() {
@@ -139,7 +140,7 @@ export default function DriveConfigPage() {
             Pièces jointes mails (PDF déjà finalisés)
           </h2>
           <p className="text-xs mb-3" style={{ color: "#727485" }}>
-            IDs Drive de PDF déjà rédigés (pas des templates à substituer). Ces fichiers sont joints automatiquement aux mails de convention/contrat et de convocation.
+            IDs Drive de documents déjà rédigés (pas des templates à substituer). Ces fichiers sont joints automatiquement aux mails de convention/contrat, de convocation et de contrat de sous-traitance.
           </p>
         </div>
         <TemplateField
@@ -153,6 +154,12 @@ export default function DriveConfigPage() {
           value={attachments.ri ?? ""}
           onChange={(v) => setAttachments({ ...attachments, ri: v })}
           help="ID du PDF du Règlement Intérieur, joint au mail de convention/contrat et à la convocation."
+        />
+        <TemplateField
+          label="Procédure violences, harcèlement et discriminations (PDF ou Doc)"
+          value={attachments.procedureViolences ?? ""}
+          onChange={(v) => setAttachments({ ...attachments, procedureViolences: v })}
+          help="ID du PDF (ou du Google Doc, exporté en PDF à chaque envoi) de la procédure. Jointe au mail du contrat de sous-traitance formateur, comme prévu à l'article 2, point 9 du contrat (Qualiopi indicateur 12)."
         />
 
         <div className="pt-2 flex gap-2">

@@ -65,6 +65,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
       emailSent: res.emailSent,
       contractGenerated: res.contractGenerated,
       contractSkipReason: res.contractSkipReason,
+      procedureAttached: res.procedureAttached,
       error: res.error,
     });
   } catch (error) {

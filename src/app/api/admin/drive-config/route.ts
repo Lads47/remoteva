@@ -34,7 +34,7 @@ export async function GET() {
 }
 
 // PUT /api/admin/drive-config
-// Body: { templates?: { convention?, contrat?, convocation? }, attachments?: { cgv?, ri? } }
+// Body: { templates?: { convention?, contrat?, convocation? }, attachments?: { cgv?, ri?, procedureViolences? } }
 export async function PUT(request: NextRequest) {
   const authError = await requireAuth();
   if (authError) return authError;
@@ -66,6 +66,7 @@ export async function PUT(request: NextRequest) {
       const cleaned: DriveAttachments = {};
       if (typeof raw.cgv === "string") cleaned.cgv = raw.cgv;
       if (typeof raw.ri === "string") cleaned.ri = raw.ri;
+      if (typeof raw.procedureViolences === "string") cleaned.procedureViolences = raw.procedureViolences;
       await setDriveAttachments(cleaned);
     }
 

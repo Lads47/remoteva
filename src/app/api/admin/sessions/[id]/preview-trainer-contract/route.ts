@@ -14,7 +14,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import prisma from "@/lib/db";
-import { generateExternalTrainerContract } from "@/lib/trainer-contract";
+import { generateExternalTrainerContract, loadProcedureViolencesPdf } from "@/lib/trainer-contract";
 import { sendTrainerContractEmail } from "@/lib/mailer";
 
 // Compare constant-time avec le CRON_SECRET (déclenchement serveur-à-serveur,
@@ -95,6 +95,8 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
       );
     }
 
+    const procedure = await loadProcedureViolencesPdf();
+
     const base = process.env.PUBLIC_BASE_URL || "https://evaremote.com";
     const sessionUrl = `${base}/formateur/sessions/${session.id}?token=${encodeURIComponent(
       session.trainer.magicToken
@@ -111,6 +113,8 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
       contractPdfBuffer: contract.pdfBuffer,
       contractPdfFilename: contract.pdfFilename,
       sessionUrl,
+      procedurePdfBuffer: procedure?.buffer,
+      procedurePdfFilename: procedure?.filename,
     });
 
     if (!res.success) {
@@ -124,6 +128,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
       success: true,
       previewSentTo: to,
       filename: contract.pdfFilename,
+      procedureAttached: Boolean(procedure),
       trainer: `${session.trainer.prenom}`,
       amount,
     });
