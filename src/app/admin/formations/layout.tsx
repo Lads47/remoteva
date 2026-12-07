@@ -22,6 +22,7 @@ const SECTIONS: { key: string; label: string; icon: string; href: string; extern
   { key: "catalogue", label: "Catalogue", icon: "📚", href: `${BASE}/catalogue` },
   { key: "trainers", label: "Formateurs", icon: "👤", href: `${BASE}/trainers` },
   { key: "finances", label: "Finances", icon: "💶", href: `${BASE}/finances` },
+  { key: "veille", label: "Veille", icon: "🔎", href: `${BASE}/veille` },
   { key: "non-evalues", label: "Non évalués", icon: "📋", href: `${BASE}/non-evalues` },
   { key: "reclamations", label: "Réclamations", icon: "⚠", href: "/admin/reclamations", external: true },
   { key: "parametres", label: "Paramètres", icon: "⚙", href: `${BASE}/parametres-communs` },
@@ -38,6 +39,7 @@ function activeSection(pathname: string): string {
   if (first === "catalogue") return "catalogue";
   if (first === "trainers") return "trainers";
   if (first === "finances") return "finances";
+  if (first === "veille") return "veille";
   if (first === "non-evalues") return "non-evalues";
   if (first === "parametres-communs") return "parametres";
   // Tout autre 1er segment = identifiant de formation → config → Catalogue
@@ -102,6 +104,8 @@ function buildCrumbs(pathname: string): Crumb[] {
     if (segs[1]) crumbs.push({ label: "Formateur" });
   } else if (first === "finances") {
     crumbs.push({ label: "Finances" });
+  } else if (first === "veille") {
+    crumbs.push({ label: "Veille" });
   } else if (first === "non-evalues") {
     crumbs.push({ label: "Non évalués" });
   } else if (first === "parametres-communs") {

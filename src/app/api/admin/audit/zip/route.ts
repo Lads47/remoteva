@@ -6,6 +6,7 @@
 //   - bilan-qualiopi-YYYY.pdf       → généré à la volée via buildQualiopiPdf
 //   - contrats-sous-traitance/      → 1 PDF par contrat ST de l'année
 //   - manifest-formateurs.txt       → liens Drive vers les CV/qualifs
+//   - veille-qualiopi.csv           → registre de veille (ind. 23-24-25)
 //   - README.txt                    → mode d'emploi pour l'auditeur
 //
 // Best-effort : si un fichier Drive n'est pas accessible (trashed, droits),
@@ -19,6 +20,7 @@ import prisma from "@/lib/db";
 import { buildQualiopiPdf } from "@/lib/qualiopi-pdf";
 import { getQualiopiOverview } from "@/lib/analytics";
 import { getFileAsPdf, isDriveConfigured } from "@/lib/google-drive";
+import { buildVeilleCsv } from "@/lib/veille-server";
 
 export async function GET(request: NextRequest) {
   const session = await getSession();
@@ -137,6 +139,16 @@ export async function GET(request: NextRequest) {
     zip.file("manifest-formateurs.txt", manifestLines.join("\n"));
     successes.push(`✓ manifest-formateurs.txt (${trainers.length} formateurs)`);
 
+    // === 3 bis. Veille (ind. 23-24-25) : tout l'historique jusqu'à fin d'année ===
+    // (la veille est continue : l'auditeur doit voir qu'elle est tenue dans la durée)
+    try {
+      const { csv, count } = await buildVeilleCsv({ until: yearEnd });
+      zip.file("veille-qualiopi.csv", csv);
+      successes.push(`✓ veille-qualiopi.csv (${count} entrées)`);
+    } catch (e) {
+      errors.push(`✗ Veille : ${e instanceof Error ? e.message : String(e)}`);
+    }
+
     // === 4. README pour l'auditeur ===
     const readme = [
       `DOSSIER D'AUDIT QUALIOPI — Année ${year}`,
@@ -160,6 +172,11 @@ export async function GET(request: NextRequest) {
       "     (CV, qualifications, justificatifs) et résumé de leur",
       "     développement des compétences (Qualiopi ind. 21 et 22).",
       "",
+      "4. veille-qualiopi.csv (s'ouvre dans Excel)",
+      "   → Registre de veille : réglementaire (ind. 23), métiers et",
+      "     compétences (ind. 24), innovations pédagogiques et technologiques",
+      "     (ind. 25), avec sources, actions menées et statut.",
+      "",
       "═".repeat(72),
       "DOCUMENTS COMPLÉMENTAIRES (à fournir séparément à l'auditeur)",
       "═".repeat(72),
@@ -168,7 +185,6 @@ export async function GET(request: NextRequest) {
       "• Attestations / certificats de réalisation (par stagiaire, dans Drive)",
       "• Feuilles d'émargement signées (par session, dans Drive)",
       "• Bilan BPF (Google Sheet exporté chaque jour)",
-      "• Veille technique et réglementaire (Drive partagé)",
       "",
       "═".repeat(72),
       "JOURNAL DE GÉNÉRATION",

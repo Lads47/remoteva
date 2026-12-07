@@ -7,15 +7,15 @@
 //   2. Indicateurs Qualiopi annuels (activité, satisfaction chaud/froid,
 //      pédagogie, formateurs, réclamations) avec sélecteur d'année et codes
 //      couleur selon seuils — endpoint /api/admin/formations/qualiopi-stats
-//   3. Grille de cards d'accès aux sous-sections (Catalogue, Sessions,
-//      Formateurs, Paramètres communs, Réclamations)
+//   3. Docs Qualiopi : Sheets Qualiopi/BPF, veille (interne, onglet Veille)
+//      et lien externe partenaires handicap
 //
-// Les sous-sections (catalogue/sessions/etc.) restent à leurs URLs actuelles
-// — seule la landing /admin/formations devient un dashboard.
+// La navigation entre sous-sections passe par les onglets du layout.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch, isAbortError } from "@/lib/api-client";
+import { VEILLE_TYPES, fmtVeilleDate, staleVeilleTypes, type VeilleSummary, type VeilleType } from "@/lib/veille";
 
 interface DashboardStats {
   year: number;
@@ -102,7 +102,6 @@ interface QualiopiSheetInfo {
 type BpfSheetInfo = QualiopiSheetInfo;
 
 interface QualiopiLinks {
-  veille: string;
   partenaires: string;
 }
 
@@ -117,6 +116,7 @@ export default function FormationsDashboardPage() {
   const [sheetInfo, setSheetInfo] = useState<QualiopiSheetInfo | null>(null);
   const [bpfSheetInfo, setBpfSheetInfo] = useState<BpfSheetInfo | null>(null);
   const [qualiopiLinks, setQualiopiLinks] = useState<QualiopiLinks | null>(null);
+  const [veille, setVeille] = useState<{ summary: VeilleSummary; stale: VeilleType[] } | null>(null);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -157,11 +157,17 @@ export default function FormationsDashboardPage() {
         if (isAbortError(err)) return;
         setBpfSheetInfo(null);
       });
-    apiFetch<{ veille?: string; partenaires?: string }>("/api/admin/qualiopi-links", { signal: ac.signal })
-      .then((d) => setQualiopiLinks({ veille: d.veille ?? "", partenaires: d.partenaires ?? "" }))
+    apiFetch<{ partenaires?: string }>("/api/admin/qualiopi-links", { signal: ac.signal })
+      .then((d) => setQualiopiLinks({ partenaires: d.partenaires ?? "" }))
       .catch((err) => {
         if (isAbortError(err)) return;
         setQualiopiLinks(null);
+      });
+    apiFetch<{ summary: VeilleSummary }>("/api/admin/veille", { signal: ac.signal })
+      .then((d) => setVeille({ summary: d.summary, stale: staleVeilleTypes(d.summary, new Date()) }))
+      .catch((err) => {
+        if (isAbortError(err)) return;
+        setVeille(null);
       });
     return () => ac.abort();
   }, []);
@@ -245,6 +251,7 @@ export default function FormationsDashboardPage() {
         sheetInfo={sheetInfo}
         bpfSheetInfo={bpfSheetInfo}
         qualiopiLinks={qualiopiLinks}
+        veille={veille}
       />
     </div>
   );
@@ -295,6 +302,7 @@ function QualiopiDashboard({
   sheetInfo,
   bpfSheetInfo,
   qualiopiLinks,
+  veille,
 }: {
   stats: QualiopiStats | null;
   loading: boolean;
@@ -304,6 +312,7 @@ function QualiopiDashboard({
   sheetInfo: QualiopiSheetInfo | null;
   bpfSheetInfo: BpfSheetInfo | null;
   qualiopiLinks: QualiopiLinks | null;
+  veille: { summary: VeilleSummary; stale: VeilleType[] } | null;
 }) {
   // Déroulé par défaut : les indicateurs Qualiopi sont la substance du tableau
   // de bord (on peut toujours replier via l'en-tête).
@@ -413,7 +422,7 @@ function QualiopiDashboard({
                 href={`/api/admin/audit/zip?year=${selectedYear}`}
                 className="text-xs px-3 py-1.5 rounded-lg cursor-pointer"
                 style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
-                title="Préparer un ZIP avec le bilan Qualiopi + les contrats de sous-traitance + le manifest formateurs (Qualiopi audit)"
+                title="Préparer un ZIP avec le bilan Qualiopi + les contrats de sous-traitance + le manifest formateurs + le registre de veille (audit Qualiopi)"
               >
                 📦 Dossier audit
               </a>
@@ -450,8 +459,8 @@ function QualiopiDashboard({
         />
       </div>
 
-      {/* Documents Qualiopi externes (veille + partenariats) */}
-      <ExternalLinks links={qualiopiLinks} />
+      {/* Veille (interne) + partenaires handicap (doc externe) */}
+      <QualiopiDocs veille={veille} links={qualiopiLinks} />
 
       {loading && (
         <div className="text-sm" style={{ color: "#9ca3af" }}>Chargement des indicateurs…</div>
@@ -648,41 +657,79 @@ function QualiopiDashboard({
   );
 }
 
-// === Liens externes Qualiopi (veille + partenariats) ===
-function ExternalLinks({ links }: { links: QualiopiLinks | null }) {
-  if (!links) return null;
-  const items: { label: string; icon: string; href: string; indicators: string }[] = [];
-  if (links.veille) items.push({ label: "Veille (socio-éco / légale / pédago)", icon: "📊", href: links.veille, indicators: "Ind. 25-27" });
-  if (links.partenaires) items.push({ label: "Partenaires handicap (PSH)", icon: "♿", href: links.partenaires, indicators: "Ind. 28 — périmètre d'activité" });
+// === Veille (module interne) + partenaires handicap (doc Drive externe) ===
+// Veille : indicateurs 23-24-25. Partenaires handicap : indicateur 26.
+// ⚠ Qualiopi v10 : numéros à revoir lors de l'analyse d'impact.
+function QualiopiDocs({
+  veille: v,
+  links,
+}: {
+  veille: { summary: VeilleSummary; stale: VeilleType[] } | null;
+  links: QualiopiLinks | null;
+}) {
+  const veille = v?.summary ?? null;
+  const staleTypes = VEILLE_TYPES.filter((t) => v?.stale.includes(t.key));
+  const todo = veille ? veille.aFaire + veille.enCours : 0;
 
-  if (items.length === 0) {
-    return (
-      <div className="p-3 rounded-lg border text-xs mb-4" style={{ borderColor: "#fde68a", backgroundColor: "#fffbeb", color: "#92400e" }}>
-        💡 Tu peux lier ici tes docs de <strong>veille</strong> et de <strong>partenaires handicap</strong> (indicateurs 25-28) — voir Paramètres communs → 🔗 Liens Qualiopi.
-      </div>
-    );
-  }
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-      {items.map((it) => (
+      <Link
+        href="/admin/formations/veille"
+        className="flex items-center justify-between gap-3 p-3 rounded-lg hover:shadow-sm transition-shadow"
+        style={{ border: "0.5px solid #7dcef5", backgroundColor: "#f0fafe" }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-xl">🔎</span>
+          <div className="min-w-0">
+            <div className="text-sm font-semibold" style={{ color: "#1f2244" }}>
+              Veille réglementaire, métiers &amp; pédagogique
+            </div>
+            <div className="text-[11px]" style={{ color: "#727485" }}>
+              Ind. {VEILLE_TYPES.map((t) => t.indicateur).join(" · ")}
+              {veille && (
+                <>
+                  {" · "}
+                  {veille.total} veille{veille.total > 1 ? "s" : ""}
+                  {veille.lastDate && ` · dernière le ${fmtVeilleDate(veille.lastDate)}`}
+                </>
+              )}
+            </div>
+            {veille && (todo > 0 || staleTypes.length > 0) && (
+              <div className="text-[11px] mt-0.5 font-medium" style={{ color: "#92400e" }}>
+                {todo > 0 && `${todo} veille${todo > 1 ? "s" : ""} à traiter`}
+                {todo > 0 && staleTypes.length > 0 && " · "}
+                {staleTypes.length > 0 && `à actualiser : ${staleTypes.map((t) => t.label.toLowerCase()).join(", ")}`}
+              </div>
+            )}
+          </div>
+        </div>
+        <span className="text-sm shrink-0" style={{ color: "#1a76a6" }}>Ouvrir →</span>
+      </Link>
+
+      {links?.partenaires ? (
         <a
-          key={it.href}
-          href={it.href}
+          href={links.partenaires}
           target="_blank"
           rel="noreferrer"
           className="flex items-center justify-between gap-3 p-3 rounded-lg border hover:shadow-sm transition-shadow"
           style={{ borderColor: "#e5e7eb", backgroundColor: "#fafbff" }}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xl">{it.icon}</span>
+            <span className="text-xl">♿</span>
             <div className="min-w-0">
-              <div className="text-sm font-semibold truncate" style={{ color: "#1f2244" }}>{it.label}</div>
-              <div className="text-[11px]" style={{ color: "#727485" }}>{it.indicators} · Document Drive externe</div>
+              <div className="text-sm font-semibold truncate" style={{ color: "#1f2244" }}>Partenaires handicap (PSH)</div>
+              <div className="text-[11px]" style={{ color: "#727485" }}>Ind. 26 · Document Drive externe</div>
             </div>
           </div>
           <span className="text-sm" style={{ color: "#1f2244" }}>↗</span>
         </a>
-      ))}
+      ) : (
+        links && (
+          <div className="p-3 rounded-lg border text-xs" style={{ borderColor: "#fde68a", backgroundColor: "#fffbeb", color: "#92400e" }}>
+            💡 Tu peux lier ici ton doc de <strong>partenaires handicap</strong> (indicateur 26) — onglet Paramètres → Liens Qualiopi.
+          </div>
+        )
+      )}
     </div>
   );
 }

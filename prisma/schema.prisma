@@ -191,6 +191,8 @@ model Formation {
   // Formateurs affectés directement à la formation (indépendamment des sessions).
   // Leur donne accès aux exercices + pré-requis de la formation dans le portail.
   trainerFormations           TrainerFormation[]
+  // Entrées de veille Qualiopi rattachées à cette formation (optionnel)
+  veilleEntries               VeilleEntry[]
 
   // Override JSON des questions d'éval à chaud (sinon fallback global AppConfig)
   satisfactionConfigForm      String   @default("") @map("satisfaction_config_form")
@@ -952,4 +954,29 @@ model SocialPost {
   @@index([publishedAt])
   @@index([accountId])
   @@map("social_posts")
+}
+
+// === VEILLE QUALIOPI (indicateurs 23 réglementaire, 24 métiers, 25 pédagogique) ===
+// Remplace le Google Sheet externe « Veilles ». Le statut est dérivé de la
+// checklist d'actions (toutes cochées = effectué, certaines = en cours, aucune =
+// à faire) ; sans action, il est saisi à la main. Cf. src/lib/veille.ts.
+model VeilleEntry {
+  id          String     @id @default(cuid())
+  date        DateTime                                     // date de la veille (jour civil)
+  source      String     @default("")
+  type        String                                       // reglementaire | metier | pedagogique
+  resume      String     @default("")
+  lien        String     @default("")
+  actions     String     @default("[]")                    // JSON [{ label, done }]
+  statut      String     @default("a_faire")               // a_faire | en_cours | effectue
+  notes       String     @default("")
+  formationId String?    @map("formation_id")              // formation concernée (optionnel)
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt      @map("updated_at")
+
+  formation   Formation? @relation(fields: [formationId], references: [id], onDelete: SetNull)
+
+  @@index([date])
+  @@index([type])
+  @@map("veille_entries")
 }

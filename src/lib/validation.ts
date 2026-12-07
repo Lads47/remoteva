@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { VEILLE_STATUT_KEYS, VEILLE_TYPE_KEYS } from "./veille";
 import { VALID_REGIES } from "./flow";
 import { VALID_CONFERENCE_STATUSES } from "./conference";
 
@@ -381,3 +382,35 @@ export const syncOfflineSchema = z.object({
     })
   ),
 });
+
+// === Veille Qualiopi (ind. 23/24/25) — cf. src/lib/veille.ts ===
+// Pas de `.default()` ici : les valeurs par défaut sont posées par la route de
+// création, ce qui garde un schéma de mise à jour partielle sans ambiguïté.
+const veilleActionSchema = z.object({
+  label: z.string().trim().min(1, "Action vide").max(500),
+  done: z.boolean(),
+});
+
+export const veilleEntrySchema = z.object({
+  date: z.string({ message: "Date requise" }).regex(/^\d{4}-\d{2}-\d{2}$/, "Date invalide (AAAA-MM-JJ)"),
+  type: z.enum(VEILLE_TYPE_KEYS, { message: "Type de veille invalide" }),
+  source: z.string().trim().max(300),
+  resume: z.string().trim().max(10000),
+  lien: z
+    .string()
+    .trim()
+    .max(2000)
+    .refine((v) => v === "" || /^https?:\/\//i.test(v), "Le lien doit commencer par http:// ou https://"),
+  actions: z.array(veilleActionSchema).max(50),
+  statut: z.enum(VEILLE_STATUT_KEYS, { message: "Statut invalide" }),
+  notes: z.string().trim().max(10000),
+  formationId: z.string().min(1).nullable(),
+});
+
+// date + type obligatoires à la création (via `extend` plutôt que `.required()`
+// pour garder les messages d'erreur en français)
+export const veilleCreateSchema = veilleEntrySchema.partial().extend({
+  date: veilleEntrySchema.shape.date,
+  type: veilleEntrySchema.shape.type,
+});
+export const veilleUpdateSchema = veilleEntrySchema.partial();
