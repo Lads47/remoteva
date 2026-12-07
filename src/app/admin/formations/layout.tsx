@@ -142,10 +142,10 @@ export default function FormationsLayout({ children }: { children: React.ReactNo
               href={s.href}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm transition-colors cursor-pointer ${
                 isActive
-                  ? "text-white font-semibold"
-                  : "bg-gray-100 text-gray-600 font-medium hover:bg-gray-200"
+                  ? "font-semibold"
+                  : "bg-gray-100 text-gray-600 font-medium hover:bg-[#eaf6fd] hover:text-[#1f2244]"
               }`}
-              style={isActive ? { backgroundColor: "#1f2244" } : undefined}
+              style={isActive ? { backgroundColor: "#7dcef5", color: "#1f2244" } : undefined}
             >
               <span aria-hidden className="text-[13px] leading-none">{s.icon}</span>
               {s.label}

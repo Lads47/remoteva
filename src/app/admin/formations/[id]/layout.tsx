@@ -43,9 +43,9 @@ export default function FormationConfigLayout({ children }: { children: React.Re
                 href={`/admin/formations/${id}/${c.seg}`}
                 className="px-4 py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer"
                 style={{
-                  borderBottomColor: active ? "#1f2244" : "transparent",
+                  borderBottomColor: active ? "#7dcef5" : "transparent",
                   color: active ? "#1f2244" : "#727485",
-                  backgroundColor: active ? "#fafbff" : "transparent",
+                  backgroundColor: active ? "#f0fafe" : "transparent",
                   fontWeight: active ? 600 : 500,
                 }}
               >

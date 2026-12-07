@@ -273,7 +273,8 @@ function StatCard({
     </>
   );
   const className = `p-4 rounded-xl block${href ? " hover:shadow-md transition-shadow cursor-pointer" : ""}`;
-  const style = { backgroundColor: "#f8fafc", border: "0.5px solid #e5e7eb" };
+  // Accent cyan (marque) sur les cartes cliquables → signale l'interactivité.
+  const style = { backgroundColor: "#f8fafc", border: `0.5px solid ${href ? "#7dcef5" : "#e5e7eb"}` };
   return href ? (
     <Link href={href} className={className} style={style}>{inner}</Link>
   ) : (
