@@ -1,9 +1,9 @@
 "use client";
 
 import { Suspense, use, useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ApiError, apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
+import { SessionNav } from "@/app/formateur/_components/FormateurNav";
 
 type Slot = "morning" | "afternoon";
 type Status = "present" | "absent" | null;
@@ -252,7 +252,7 @@ function EmargementInner({ id }: { id: string }) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#f8fafc" }}>
-        <p className="font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</p>
+        <p className="text-sm" style={{ color: "#727485" }}>Chargement...</p>
       </div>
     );
   }
@@ -261,7 +261,7 @@ function EmargementInner({ id }: { id: string }) {
       <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: "#f8fafc" }}>
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold" style={{ color: "#1f2244" }}>Accès refusé</h1>
-          <p className="mt-2 text-sm font-jetbrains" style={{ color: "#727485" }}>
+          <p className="mt-2 text-sm" style={{ color: "#727485" }}>
             {error || "Cette session ne vous est pas assignée."}
           </p>
         </div>
@@ -272,19 +272,13 @@ function EmargementInner({ id }: { id: string }) {
   return (
     <div className="min-h-screen py-10 px-4" style={{ backgroundColor: "#f8fafc" }}>
       <div className="max-w-5xl mx-auto">
-        <Link
-          href={`/formateur/sessions/${id}?token=${encodeURIComponent(token)}`}
-          className="text-xs font-jetbrains underline"
-          style={{ color: "#727485" }}
-        >
-          ← Retour à la session
-        </Link>
-        <div className="mt-3 flex items-start justify-between gap-3 flex-wrap">
+        <SessionNav sessionId={id} token={token} active="emargement" />
+        <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
             <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
               Émargement
             </h1>
-            <p className="mt-1 text-sm font-jetbrains" style={{ color: "#727485" }}>
+            <p className="mt-1 text-sm" style={{ color: "#727485" }}>
               Session {sessionMeta.code} · {grid.slots.length / 2} jour{grid.slots.length / 2 > 1 ? "s" : ""}
             </p>
           </div>
@@ -294,7 +288,7 @@ function EmargementInner({ id }: { id: string }) {
               target="_blank"
               rel="noreferrer"
               className="px-4 py-2 rounded-full text-sm font-medium border cursor-pointer"
-              style={{ borderColor: "#1f2244", color: "#1f2244" }}
+              style={{ borderColor: "#7dcef5", color: "#1f2244" }}
               title="Aperçu A4 — boutons Imprimer et Télécharger PDF disponibles"
             >
               📄 Imprimer / Télécharger PDF
@@ -302,8 +296,8 @@ function EmargementInner({ id }: { id: string }) {
             <button
               onClick={handleSave}
               disabled={!dirty || saving}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               {saving ? "Enregistrement..." : dirty ? "Enregistrer les changements" : "Tout est enregistré"}
             </button>
@@ -312,7 +306,7 @@ function EmargementInner({ id }: { id: string }) {
 
         {feedback && (
           <div
-            className={`mt-4 p-3 rounded-lg text-sm font-jetbrains ${
+            className={`mt-4 p-3 rounded-lg text-sm ${
               feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
             }`}
           >
@@ -336,9 +330,9 @@ function EmargementInner({ id }: { id: string }) {
                   <li key={r.traineeId} className="text-sm" style={{ color: "#78350f" }}>
                     <strong>{r.prenom} {r.nom}</strong>
                     {r.besoinsAdaptation ? (
-                      <span className="font-jetbrains text-xs"> — {r.besoinsAdaptation}</span>
+                      <span className="text-xs"> — {r.besoinsAdaptation}</span>
                     ) : (
-                      <span className="font-jetbrains text-xs italic" style={{ color: "#9ca3af" }}> — pas de précision sur les besoins</span>
+                      <span className="text-xs italic" style={{ color: "#9ca3af" }}> — pas de précision sur les besoins</span>
                     )}
                   </li>
                 ))}
@@ -347,7 +341,7 @@ function EmargementInner({ id }: { id: string }) {
         )}
 
         {grid.rows.length === 0 ? (
-          <div className="mt-8 p-8 rounded-xl border text-center font-jetbrains text-sm" style={{ borderColor: "#e5e7eb", color: "#727485", backgroundColor: "white" }}>
+          <div className="mt-8 p-8 rounded-xl border text-center text-sm" style={{ borderColor: "#e5e7eb", color: "#727485", backgroundColor: "white" }}>
             Aucun stagiaire inscrit à cette session.
           </div>
         ) : (
@@ -364,7 +358,7 @@ function EmargementInner({ id }: { id: string }) {
                       <button
                         type="button"
                         onClick={() => markAllPresent(s)}
-                        className="mt-1 text-[10px] font-jetbrains px-2 py-0.5 rounded-full border cursor-pointer"
+                        className="mt-1 text-[10px] px-2 py-0.5 rounded-full border cursor-pointer"
                         style={{ borderColor: "#7dcef5", color: "#1f2244" }}
                         title="Tout marquer présent pour cette demi-journée"
                       >
@@ -407,7 +401,7 @@ function EmargementInner({ id }: { id: string }) {
           </div>
         )}
 
-        <p className="mt-4 text-xs font-jetbrains" style={{ color: "#9ca3af" }}>
+        <p className="mt-4 text-xs" style={{ color: "#9ca3af" }}>
           Conseil : cliquez sur une cellule pour cycler entre <strong>—</strong> (non saisi), <strong>P</strong> (présent),{" "}
           <strong>A</strong> (absent). N&apos;oubliez pas d&apos;enregistrer en fin de séance.
         </p>
@@ -417,7 +411,7 @@ function EmargementInner({ id }: { id: string }) {
           <h2 className="text-sm font-semibold uppercase tracking-wide" style={{ color: "#1f2244" }}>
             Feuilles signées
           </h2>
-          <p className="text-xs mt-1 font-jetbrains" style={{ color: "#727485" }}>
+          <p className="text-xs mt-1" style={{ color: "#727485" }}>
             Déposez ici les scans / photos des feuilles d&apos;émargement signées par les stagiaires
             pour archivage. Formats acceptés : PDF, JPEG, PNG, HEIC, WebP (max 15 Mo).
           </p>
@@ -465,7 +459,7 @@ function EmargementInner({ id }: { id: string }) {
               </div>
             </div>
             {uploading && (
-              <p className="mt-2 text-xs font-jetbrains" style={{ color: "#727485" }}>
+              <p className="mt-2 text-xs" style={{ color: "#727485" }}>
                 Upload en cours...
               </p>
             )}
@@ -474,7 +468,7 @@ function EmargementInner({ id }: { id: string }) {
           {/* Liste */}
           <div className="mt-4">
             {files.length === 0 ? (
-              <p className="text-sm font-jetbrains text-center py-4" style={{ color: "#9ca3af" }}>
+              <p className="text-sm text-center py-4" style={{ color: "#9ca3af" }}>
                 Aucune feuille signée déposée pour le moment.
               </p>
             ) : (
@@ -486,7 +480,7 @@ function EmargementInner({ id }: { id: string }) {
                         <span>{f.filename}</span>
                         {f.driveFileId ? (
                           <span
-                            className="text-[10px] font-jetbrains px-1.5 py-0.5 rounded-full"
+                            className="text-[10px] tabular-nums px-1.5 py-0.5 rounded-full"
                             style={{ backgroundColor: "#dcfce7", color: "#166534" }}
                             title={f.driveSyncedAt ? `Synchronisé le ${new Date(f.driveSyncedAt).toLocaleString("fr-FR")}` : "Synchronisé sur Drive"}
                           >
@@ -494,7 +488,7 @@ function EmargementInner({ id }: { id: string }) {
                           </span>
                         ) : (
                           <span
-                            className="text-[10px] font-jetbrains px-1.5 py-0.5 rounded-full"
+                            className="text-[10px] px-1.5 py-0.5 rounded-full"
                             style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
                             title={f.driveSyncError ?? "Pas encore synchronisé"}
                           >
@@ -502,7 +496,7 @@ function EmargementInner({ id }: { id: string }) {
                           </span>
                         )}
                       </div>
-                      <div className="text-xs font-jetbrains mt-0.5" style={{ color: "#727485" }}>
+                      <div className="text-xs mt-0.5" style={{ color: "#727485" }}>
                         {f.date
                           ? new Date(f.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" })
                           : "Date non précisée"}
@@ -513,7 +507,7 @@ function EmargementInner({ id }: { id: string }) {
                         {new Date(f.uploadedAt).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}
                       </div>
                       {f.driveSyncError && !f.driveFileId && (
-                        <div className="text-xs font-jetbrains mt-1" style={{ color: "#991b1b" }} title={f.driveSyncError}>
+                        <div className="text-xs mt-1" style={{ color: "#991b1b" }} title={f.driveSyncError}>
                           Erreur Drive : {f.driveSyncError.slice(0, 100)}{f.driveSyncError.length > 100 ? "…" : ""}
                         </div>
                       )}
@@ -536,7 +530,7 @@ function EmargementInner({ id }: { id: string }) {
                         target="_blank"
                         rel="noreferrer"
                         className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
-                        style={{ borderColor: "#1f2244", color: "#1f2244" }}
+                        style={{ borderColor: "#7dcef5", color: "#1f2244" }}
                       >
                         Ouvrir
                       </a>
@@ -585,7 +579,7 @@ function CellButton({ value, onChange }: { value: Status; onChange: (v: Status) 
     <button
       type="button"
       onClick={cycle}
-      className="w-9 h-9 rounded-full border-2 font-jetbrains font-bold text-sm cursor-pointer transition-colors"
+      className="w-9 h-9 rounded-full border-2 font-bold text-sm cursor-pointer transition-colors"
       style={style}
       aria-label={value === "present" ? "Présent" : value === "absent" ? "Absent" : "Non saisi"}
     >
@@ -600,7 +594,7 @@ export default function EmargementPage({ params }: { params: Promise<{ id: strin
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#f8fafc" }}>
-          <p className="font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</p>
+          <p className="text-sm" style={{ color: "#727485" }}>Chargement...</p>
         </div>
       }
     >

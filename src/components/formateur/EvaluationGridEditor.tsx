@@ -10,7 +10,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ApiError, apiFetch, apiErrorMessage } from "@/lib/api-client";
+import { ApiError, apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
 
 interface Criterion {
   id: string;
@@ -39,8 +39,10 @@ export default function EvaluationGridEditor({
 }: {
   formationId: string;
   token: string;
-  backHref: string;
-  backLabel: string;
+  // Optionnels : sur l'espace formateur, la navigation est assurée par l'en-tête
+  // et les onglets de session ; le lien retour n'est alors plus affiché.
+  backHref?: string;
+  backLabel?: string;
 }) {
   const [formation, setFormation] = useState<{ code: string; nomLong: string } | null>(null);
   const [shared, setShared] = useState(false);
@@ -88,7 +90,13 @@ export default function EvaluationGridEditor({
       return;
     }
     const ac = new AbortController();
-    refreshGrid(ac.signal).finally(() => setLoading(false));
+    refreshGrid(ac.signal)
+      .catch((err) => {
+        // Annulation au démontage : normale, on l'ignore (sinon rejet non géré).
+        // Toute autre erreur ici est réseau (les erreurs HTTP sont déjà gérées).
+        if (!isAbortError(err)) setError("Erreur de connexion");
+      })
+      .finally(() => setLoading(false));
     return () => ac.abort();
   }, [token, refreshGrid]);
 
@@ -181,24 +189,29 @@ export default function EvaluationGridEditor({
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="font-jetbrains text-sm" style={{ color: "#991b1b" }}>{error}</p>
-        <Link href={backHref} className="mt-4 inline-block underline text-sm" style={{ color: "#1f2244" }}>
-          ← {backLabel}
-        </Link>
+        <p className="text-sm" style={{ color: "#991b1b" }}>{error}</p>
+        {backHref && (
+          <Link href={backHref} className="mt-4 inline-block underline text-sm" style={{ color: "#1f2244" }}>
+            ← {backLabel}
+          </Link>
+        )}
       </div>
     );
   }
 
+  // Largeur fixée par la page appelante (cadre commun de l'espace formateur)
   return (
-    <div className="max-w-3xl mx-auto">
-      <Link href={backHref} className="text-xs font-jetbrains underline" style={{ color: "#727485" }}>
-        ← {backLabel}
-      </Link>
+    <div>
+      {backHref && (
+        <Link href={backHref} className="text-xs underline" style={{ color: "#727485" }}>
+          ← {backLabel}
+        </Link>
+      )}
 
       <div className="mt-2 mb-4">
         {formation && (
@@ -210,13 +223,13 @@ export default function EvaluationGridEditor({
           Grille d&apos;évaluation pratique
         </h1>
         {formation && (
-          <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>{formation.nomLong}</p>
+          <p className="text-sm mt-1" style={{ color: "#727485" }}>{formation.nomLong}</p>
         )}
       </div>
 
       {/* Avertissement formation partagée */}
       {shared && (
-        <div className="mb-4 p-3 rounded-lg text-sm font-jetbrains" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+        <div className="mb-4 p-3 rounded-lg text-sm" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
           ⚠️ Cette grille est partagée avec d&apos;autres formateurs intervenant sur la même formation
           {otherTrainers.length > 0 ? ` (${otherTrainers.join(", ")})` : ""}. Vos modifications
           s&apos;appliqueront aussi à leurs sessions.
@@ -224,7 +237,7 @@ export default function EvaluationGridEditor({
       )}
 
       {/* Note Qualiopi */}
-      <div className="mb-4 p-3 rounded-lg text-xs font-jetbrains" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
+      <div className="mb-4 p-3 rounded-lg text-xs" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
         Configure les exercices pratiques et leurs critères. Chaque stagiaire sera noté sur l&apos;échelle
         <span className="mx-1 px-1.5 py-0.5 rounded bg-green-50 text-green-800">Acquis</span>/
         <span className="mx-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800">En cours</span>/
@@ -233,14 +246,14 @@ export default function EvaluationGridEditor({
       </div>
 
       {feedback && (
-        <div className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
+        <div className={`mb-4 p-3 rounded-lg text-sm ${feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
           {feedback.msg}
         </div>
       )}
 
       <div className="space-y-4">
         {exercises.length === 0 ? (
-          <div className="text-center py-10 border rounded-xl font-jetbrains text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
+          <div className="text-center py-10 border rounded-xl text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
             Aucun exercice configuré. Ajoute le premier ci-dessous.
           </div>
         ) : (
@@ -272,14 +285,14 @@ export default function EvaluationGridEditor({
               }
             }}
             placeholder='Ex : "Création d&apos;un agent IA"'
-            className="flex-1 min-w-[260px] px-3 py-2 rounded-lg border text-sm font-jetbrains"
+            className="flex-1 min-w-[260px] px-3 py-2 rounded-lg border text-sm"
             style={{ borderColor: "#e5e7eb", color: "#1f2244" }}
           />
           <button
             onClick={addExercise}
             disabled={!newExerciseTitle.trim() || addingExercise}
             className="text-sm px-4 py-2 rounded-full cursor-pointer disabled:opacity-50"
-            style={{ backgroundColor: "#1f2244", color: "white" }}
+            style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
           >
             {addingExercise ? "Ajout..." : "+ Ajouter"}
           </button>
@@ -317,7 +330,7 @@ function ExerciseCard({
     <div className="p-5 rounded-xl border" style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}>
       <div className="flex items-start gap-3 mb-3">
         <div className="flex-1">
-          <span className="text-xs font-jetbrains px-2 py-0.5 rounded" style={{ backgroundColor: "#1f2244", color: "white" }}>
+          <span className="text-xs px-2 py-0.5 rounded" style={{ backgroundColor: "#1f2244", color: "white" }}>
             Exercice {exercise.ordre}
           </span>
           <input
@@ -338,7 +351,7 @@ function ExerciseCard({
               if (localDesc !== exercise.description) onUpdate({ description: localDesc });
             }}
             placeholder="Description / énoncé / contexte de l'exercice"
-            className="mt-1 w-full text-sm font-jetbrains px-2 py-1 -mx-2 rounded hover:bg-gray-50 focus:bg-gray-50 outline-none resize-y"
+            className="mt-1 w-full text-sm px-2 py-1 -mx-2 rounded hover:bg-gray-50 focus:bg-gray-50 outline-none resize-y"
             style={{ color: "#727485", minHeight: "6rem" }}
             rows={4}
           />
@@ -358,7 +371,7 @@ function ExerciseCard({
           Critères évalués ({exercise.criteria.length})
         </h4>
         {exercise.criteria.length === 0 ? (
-          <p className="text-xs font-jetbrains italic mb-2" style={{ color: "#9ca3af" }}>
+          <p className="text-xs italic mb-2" style={{ color: "#9ca3af" }}>
             Aucun critère. Ajoute le premier ci-dessous.
           </p>
         ) : (
@@ -386,7 +399,7 @@ function ExerciseCard({
               }
             }}
             placeholder='Ex : "Identifier un cas d&apos;usage pertinent"'
-            className="flex-1 min-w-[220px] px-2 py-1 rounded border text-xs font-jetbrains"
+            className="flex-1 min-w-[220px] px-2 py-1 rounded border text-xs"
             style={{ borderColor: "#e5e7eb", color: "#1f2244" }}
           />
           <button
@@ -420,7 +433,7 @@ function CriterionRow({
 
   return (
     <li className="flex items-center gap-1 group">
-      <span className="text-xs font-jetbrains" style={{ color: "#9ca3af" }}>{criterion.ordre}.</span>
+      <span className="text-xs" style={{ color: "#9ca3af" }}>{criterion.ordre}.</span>
       <input
         type="text"
         value={val}
@@ -428,7 +441,7 @@ function CriterionRow({
         onBlur={() => {
           if (val !== criterion.libelle && val.trim()) onUpdate(val.trim());
         }}
-        className="flex-1 px-2 py-1 rounded text-sm font-jetbrains hover:bg-gray-50 focus:bg-gray-50 outline-none"
+        className="flex-1 px-2 py-1 rounded text-sm hover:bg-gray-50 focus:bg-gray-50 outline-none"
         style={{ color: "#1f2244" }}
       />
       <button

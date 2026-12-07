@@ -1,11 +1,11 @@
 "use client";
 
 import { Suspense, use, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { PrerequisField } from "@/lib/formation-prerequis";
 import { EVA_STATUS_COLORS, EVA_STATUS_LABELS, EVA_STATUSES, type EvaStatus } from "@/lib/appConfig-types";
 import { apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
+import { SessionNav, InfoItem } from "@/app/formateur/_components/FormateurNav";
 
 interface Trainer {
   id: string;
@@ -111,7 +111,7 @@ function FormateurSessionInner({ id }: { id: string }) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#f8fafc" }}>
-        <p className="font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</p>
+        <p className="text-sm" style={{ color: "#727485" }}>Chargement...</p>
       </div>
     );
   }
@@ -121,7 +121,7 @@ function FormateurSessionInner({ id }: { id: string }) {
       <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: "#f8fafc" }}>
         <div className="max-w-md text-center">
           <h1 className="text-2xl font-bold" style={{ color: "#1f2244" }}>Session introuvable</h1>
-          <p className="mt-2 text-sm font-jetbrains" style={{ color: "#727485" }}>
+          <p className="mt-2 text-sm" style={{ color: "#727485" }}>
             {error || "Cette session ne vous est pas assignée."}
           </p>
         </div>
@@ -131,77 +131,46 @@ function FormateurSessionInner({ id }: { id: string }) {
 
   return (
     <div className="min-h-screen py-10 px-4" style={{ backgroundColor: "#f8fafc" }}>
-      <div className="max-w-3xl mx-auto">
-        {/* Retour */}
-        <Link
-          href={`/formateur?token=${encodeURIComponent(token)}`}
-          className="text-xs font-jetbrains underline"
-          style={{ color: "#727485" }}
-        >
-          ← Mes sessions
-        </Link>
+      <div className="max-w-5xl mx-auto">
+        {/* En-tête espace formateur + onglets de la session (remplacent les
+            5 boutons d'accès aux sous-sections) */}
+        <SessionNav sessionId={id} token={token} active="stagiaires" />
 
-        {/* Header */}
-        <div className="mt-3 flex items-start justify-between gap-3 flex-wrap">
-          <div>
+        {/* En-tête de session */}
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div className="min-w-0">
             <span
-              className="px-2 py-0.5 rounded text-xs font-jetbrains"
-              style={{ backgroundColor: "#1f2244", color: "white" }}
+              className="font-jetbrains text-[11px] px-2 py-0.5 rounded"
+              style={{ backgroundColor: "#eef1f6", color: "#1f2244" }}
             >
               {session.code}
             </span>
-            <h1 className="mt-2 text-3xl font-bold" style={{ color: "#1f2244" }}>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold" style={{ color: "#1f2244" }}>
               {formation.nomLong}
             </h1>
-            <p className="mt-1 text-sm font-jetbrains" style={{ color: "#727485" }}>
-              Du {fmtDate(session.dateDebut)} au {fmtDate(session.dateFin)}
-              {session.lieu && ` · ${session.lieu}`}
-              {session.horaires && ` · ${session.horaires}`}
-            </p>
+            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              <InfoItem label="Dates">
+                Du {fmtDate(session.dateDebut)} au {fmtDate(session.dateFin)}
+              </InfoItem>
+              {session.lieu && <InfoItem label="Lieu">{session.lieu}</InfoItem>}
+              {session.horaires && <InfoItem label="Horaires">{session.horaires}</InfoItem>}
+              <InfoItem label="Stagiaires">
+                {trainees.length} / {session.capacite}
+              </InfoItem>
+            </div>
           </div>
-          <div className="flex gap-2 flex-wrap mt-2">
-            <Link
-              href={`/formateur/sessions/${id}/emargement?token=${encodeURIComponent(token)}`}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer"
-              style={{ backgroundColor: "#1f2244" }}
+          {session.driveFolderId && (
+            <a
+              href={`https://drive.google.com/drive/folders/${session.driveFolderId}`}
+              target="_blank"
+              rel="noreferrer"
+              className="px-4 py-2 rounded-full text-sm font-medium border cursor-pointer inline-flex items-center gap-1"
+              style={{ borderColor: "#7dcef5", color: "#1f2244", backgroundColor: "white" }}
+              title="Ouvrir le dossier Drive de la session dans un nouvel onglet"
             >
-              ✓ Émargement
-            </Link>
-            <Link
-              href={`/formateur/sessions/${id}/evaluations?token=${encodeURIComponent(token)}`}
-              className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
-              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
-            >
-              ★ Évaluations pratiques
-            </Link>
-            <Link
-              href={`/formateur/sessions/${id}/evaluation-grid?token=${encodeURIComponent(token)}`}
-              className="px-4 py-2 rounded-full text-sm font-medium border cursor-pointer"
-              style={{ borderColor: "#7dcef5", color: "#1f2244" }}
-              title="Configurer les exercices et critères de la grille d'évaluation"
-            >
-              ⚙ Grille d&apos;évaluation
-            </Link>
-            <Link
-              href={`/formateur/sessions/${id}/satisfaction?token=${encodeURIComponent(token)}`}
-              className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
-              style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
-            >
-              📝 Éval à chaud
-            </Link>
-            {session.driveFolderId && (
-              <a
-                href={`https://drive.google.com/drive/folders/${session.driveFolderId}`}
-                target="_blank"
-                rel="noreferrer"
-                className="px-4 py-2 rounded-full text-sm font-medium border cursor-pointer inline-flex items-center gap-1"
-                style={{ borderColor: "#1f2244", color: "#1f2244" }}
-                title="Ouvrir le dossier Drive de la session dans un nouvel onglet"
-              >
-                📁 Dossier Drive ↗
-              </a>
-            )}
-          </div>
+              📁 Dossier Drive ↗
+            </a>
+          )}
         </div>
 
         {/* Récap rapide : présence de PSH + répartition statuts Kanban */}
@@ -216,7 +185,7 @@ function FormateurSessionInner({ id }: { id: string }) {
           </h2>
 
           {trainees.length === 0 ? (
-            <div className="p-5 rounded-xl border text-center font-jetbrains text-sm" style={{ borderColor: "#e5e7eb", color: "#727485", backgroundColor: "white" }}>
+            <div className="p-5 rounded-xl border text-center text-sm" style={{ borderColor: "#e5e7eb", color: "#727485", backgroundColor: "white" }}>
               Aucun stagiaire inscrit pour le moment.
             </div>
           ) : (
@@ -265,7 +234,7 @@ function SessionSummary({ trainees }: { trainees: Trainee[] }) {
 
   return (
     <div className="mt-6 p-4 rounded-xl border flex items-center gap-3 flex-wrap" style={{ borderColor: "#e5e7eb", backgroundColor: "#fafbff" }}>
-      <span className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+      <span className="text-xs" style={{ color: "#727485" }}>
         Récap :
       </span>
       {activeSummary.length > 0 ? (
@@ -274,7 +243,7 @@ function SessionSummary({ trainees }: { trainees: Trainee[] }) {
           return (
             <span
               key={s}
-              className="text-xs font-jetbrains px-2 py-0.5 rounded-full"
+              className="text-xs px-2 py-0.5 rounded-full"
               style={{ backgroundColor: palette.bg, color: palette.fg }}
             >
               {counts[s]} {EVA_STATUS_LABELS[s].toLowerCase()}
@@ -282,13 +251,13 @@ function SessionSummary({ trainees }: { trainees: Trainee[] }) {
           );
         })
       ) : (
-        <span className="text-xs font-jetbrains" style={{ color: "#9ca3af" }}>
+        <span className="text-xs" style={{ color: "#9ca3af" }}>
           en attente de convocation
         </span>
       )}
       {pshCount > 0 && (
         <span
-          className="text-xs font-jetbrains px-2 py-0.5 rounded-full ml-auto"
+          className="text-xs px-2 py-0.5 rounded-full ml-auto"
           style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
           title="Stagiaires en situation de handicap signalée — adaptation matérielle/pédagogique requise"
         >
@@ -333,27 +302,27 @@ function TraineeCard({
               {trainee.prenom} {trainee.nom}
             </h3>
             <span
-              className="text-xs font-jetbrains px-2 py-0.5 rounded-full"
+              className="text-xs px-2 py-0.5 rounded-full"
               style={{ backgroundColor: statusPalette.bg, color: statusPalette.fg }}
               title="Statut du stagiaire dans le pipeline (lecture seule formateur)"
             >
               {statusLabel}
             </span>
           </div>
-          <div className="mt-1 text-xs font-jetbrains" style={{ color: "#727485" }}>
-            {trainee.email}
-            {trainee.telephone && ` · ${trainee.telephone}`}
-          </div>
-          <div className="mt-1 text-xs font-jetbrains" style={{ color: "#727485" }}>
-            {trainee.inscriptionType === "entreprise" ? (
-              <>Entreprise{trainee.raisonSociale && ` · ${trainee.raisonSociale}`}</>
-            ) : (
-              "Particulier"
-            )}
-            {trainee.statutActuel && ` · ${trainee.statutActuel}`}
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <InfoItem label="Contact">
+              {trainee.email}
+              {trainee.telephone && ` · ${trainee.telephone}`}
+            </InfoItem>
+            <InfoItem label="Type">
+              {trainee.inscriptionType === "entreprise"
+                ? `Entreprise${trainee.raisonSociale ? ` · ${trainee.raisonSociale}` : ""}`
+                : "Particulier"}
+            </InfoItem>
+            {trainee.statutActuel && <InfoItem label="Statut">{trainee.statutActuel}</InfoItem>}
           </div>
           {trainee.psh && (
-            <div className="mt-2 inline-block text-xs font-jetbrains px-2 py-0.5 rounded" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+            <div className="mt-2 inline-block text-xs px-2 py-0.5 rounded" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
               ⚠ Situation de handicap signalée
               {trainee.besoinsAdaptation && ` — ${trainee.besoinsAdaptation}`}
             </div>
@@ -363,7 +332,7 @@ function TraineeCard({
           type="button"
           onClick={onToggle}
           className="text-xs px-3 py-1.5 rounded-full border cursor-pointer whitespace-nowrap"
-          style={{ borderColor: "#1f2244", color: "#1f2244" }}
+          style={{ borderColor: "#7dcef5", color: "#1f2244" }}
         >
           {expanded ? "Masquer les pré-requis" : "Voir les pré-requis"}
         </button>
@@ -383,7 +352,7 @@ function TraineeCard({
           )}
 
           {prerequisSchema.filter((f) => f.name !== "attentes").length === 0 ? (
-            <p className="text-sm font-jetbrains" style={{ color: "#727485" }}>
+            <p className="text-sm" style={{ color: "#727485" }}>
               Pas de pré-requis pour cette formation.
             </p>
           ) : (
@@ -398,7 +367,7 @@ function TraineeCard({
                     <div className="text-xs font-medium mb-0.5" style={{ color: "#374151" }}>
                       {field.label}
                     </div>
-                    <div className="text-sm font-jetbrains" style={{ color: "#1f2244" }}>
+                    <div className="text-sm" style={{ color: "#1f2244" }}>
                       {formatPrerequisAnswer(field, answers[field.name])}
                     </div>
                   </div>
@@ -417,7 +386,7 @@ export default function FormateurSessionPage({ params }: { params: Promise<{ id:
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#f8fafc" }}>
-          <p className="font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</p>
+          <p className="text-sm" style={{ color: "#727485" }}>Chargement...</p>
         </div>
       }
     >

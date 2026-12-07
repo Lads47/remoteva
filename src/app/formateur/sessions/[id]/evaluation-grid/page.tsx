@@ -2,13 +2,14 @@
 
 // Grille d'évaluation accessible depuis une SESSION : on résout d'abord la
 // formation de la session, puis on délègue à l'éditeur partagé (périmètre
-// formation). Le lien retour pointe vers la session.
+// formation). Navigation : en-tête + onglets de session (onglet « Grille »).
 
 import { Suspense, use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { apiFetch, isAbortError } from "@/lib/api-client";
 import EvaluationGridEditor from "@/components/formateur/EvaluationGridEditor";
+import { SessionNav } from "@/app/formateur/_components/FormateurNav";
 
 function SessionGridInner({ sessionId }: { sessionId: string }) {
   const params = useSearchParams();
@@ -46,12 +47,12 @@ function SessionGridInner({ sessionId }: { sessionId: string }) {
   }, [sessionId, token]);
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
   if (error || !formationId) {
     return (
       <div className="text-center py-12">
-        <p className="font-jetbrains text-sm" style={{ color: "#991b1b" }}>{error || "Accès refusé"}</p>
+        <p className="text-sm" style={{ color: "#991b1b" }}>{error || "Accès refusé"}</p>
         <Link href={`/formateur/sessions/${sessionId}?token=${encodeURIComponent(token)}`} className="mt-4 inline-block underline text-sm" style={{ color: "#1f2244" }}>
           ← Retour à la session
         </Link>
@@ -60,20 +61,24 @@ function SessionGridInner({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <EvaluationGridEditor
-      formationId={formationId}
-      token={token}
-      backHref={`/formateur/sessions/${sessionId}?token=${encodeURIComponent(token)}`}
-      backLabel="Retour à la session"
-    />
+    <>
+      <SessionNav sessionId={sessionId} token={token} active="grille" />
+      <EvaluationGridEditor formationId={formationId} token={token} />
+    </>
   );
 }
 
 export default function FormateurSessionGridPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  // Cadre commun de l'espace formateur (cette page n'en avait pas : pas de
+  // fond ni de marges, contrairement aux autres pages).
   return (
-    <Suspense fallback={<div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
-      <SessionGridInner sessionId={id} />
-    </Suspense>
+    <div className="min-h-screen py-10 px-4" style={{ backgroundColor: "#f8fafc" }}>
+      <div className="max-w-5xl mx-auto">
+        <Suspense fallback={<div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
+          <SessionGridInner sessionId={id} />
+        </Suspense>
+      </div>
+    </div>
   );
 }

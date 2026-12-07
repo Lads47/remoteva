@@ -1,9 +1,9 @@
 "use client";
 
 import { Suspense, use, useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { apiFetch, apiErrorMessage } from "@/lib/api-client";
+import { SessionNav } from "@/app/formateur/_components/FormateurNav";
 
 interface InvitationResult {
   traineeId: string;
@@ -171,18 +171,12 @@ function SatisfactionPage({ id }: { id: string }) {
 
   return (
     <div>
-      <Link
-        href={`/formateur/sessions/${id}?token=${encodeURIComponent(token)}`}
-        className="text-xs font-jetbrains underline"
-        style={{ color: "#727485" }}
-      >
-        ← Retour à la session
-      </Link>
-      <h1 className="text-3xl font-bold mt-2 mb-6" style={{ color: "#1f2244" }}>
-        📝 Évaluation à chaud
+      <SessionNav sessionId={id} token={token} active="satisfaction" />
+      <h1 className="text-2xl sm:text-3xl font-bold mb-6" style={{ color: "#1f2244" }}>
+        Évaluation à chaud
       </h1>
 
-      <div className="mb-6 p-4 rounded-xl text-sm font-jetbrains" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
+      <div className="mb-6 p-4 rounded-xl text-sm" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
         Questionnaire <strong>anonyme</strong> (≈ 3 min). Envoi par mail, ou QR à projeter en salle.
         Les 2 voies pointent vers la même URL — pas besoin de choisir.
       </div>
@@ -191,7 +185,7 @@ function SatisfactionPage({ id }: { id: string }) {
         <button
           onClick={openPreview}
           className="px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer"
-          style={{ borderColor: "#1f2244", color: "#1f2244" }}
+          style={{ borderColor: "#7dcef5", color: "#1f2244" }}
         >
           👁 Aperçu du formulaire
         </button>
@@ -203,32 +197,32 @@ function SatisfactionPage({ id }: { id: string }) {
           <h2 className="text-sm font-semibold uppercase tracking-wide mb-2" style={{ color: "#1f2244" }}>
             Envoyer par mail
           </h2>
-          <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+          <p className="text-xs mb-3" style={{ color: "#727485" }}>
             Envoie le lien du formulaire anonyme à chaque stagiaire de la session.
           </p>
           <div className="flex gap-2 flex-wrap">
             <button
               onClick={sendMail}
               disabled={sending}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               {sending ? "Envoi..." : "Envoyer par mail"}
             </button>
           </div>
           {error && (
-            <div className="mt-3 p-2.5 rounded text-xs font-jetbrains bg-red-50 text-red-800">{error}</div>
+            <div className="mt-3 p-2.5 rounded text-xs bg-red-50 text-red-800">{error}</div>
           )}
           {result && (
             <div className="mt-3">
-              <div className="p-2.5 rounded text-xs font-jetbrains bg-green-50 text-green-800 mb-2">
+              <div className="p-2.5 rounded text-xs bg-green-50 text-green-800 mb-2">
                 ✓ {result.mailsSent}/{result.total} mail{result.total > 1 ? "s" : ""} envoyé{result.mailsSent > 1 ? "s" : ""}
               </div>
               <ul className="space-y-1 text-xs">
                 {result.results.map((i) => (
                   <li
                     key={i.traineeId}
-                    className="flex items-center gap-2 font-jetbrains"
+                    className="flex items-center gap-2"
                     style={{ color: i.ok ? "#166534" : "#991b1b" }}
                   >
                     <span>{i.ok ? "✓" : "✗"}</span>
@@ -255,7 +249,7 @@ function SatisfactionPage({ id }: { id: string }) {
           <h2 className="text-sm font-semibold uppercase tracking-wide mb-2" style={{ color: "#1f2244" }}>
             QR code à scanner
           </h2>
-          <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+          <p className="text-xs mb-3" style={{ color: "#727485" }}>
             À scanner par les stagiaires. L&apos;URL ouvre une <strong>page de présentation</strong> avec un QR géant
             (idéale pour vidéoprojeter en salle).
           </p>
@@ -272,17 +266,17 @@ function SatisfactionPage({ id }: { id: string }) {
               href={qrUrl}
               download={`qr-eval-chaud-${id}.png`}
               className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
-              style={{ borderColor: "#1f2244", color: "#1f2244" }}
+              style={{ borderColor: "#7dcef5", color: "#1f2244" }}
             >
               Télécharger le QR code (PNG)
             </a>
             <div className="w-full">
-              <p className="text-xs font-jetbrains mb-1" style={{ color: "#727485" }}>
+              <p className="text-xs mb-1" style={{ color: "#727485" }}>
                 URL du formulaire :
               </p>
               <div className="flex gap-1">
                 <code
-                  className="flex-1 text-xs font-jetbrains px-2 py-1 rounded border break-all"
+                  className="flex-1 text-xs px-2 py-1 rounded border break-all"
                   style={{ borderColor: "#e5e7eb", color: "#1f2244", backgroundColor: "#f9fafb" }}
                 >
                   {surveyUrl}
@@ -314,7 +308,7 @@ function SatisfactionPage({ id }: { id: string }) {
             <h2 className="text-sm font-semibold" style={{ color: sessionClosed ? "#166534" : "#92400e" }}>
               {sessionClosed ? "✓ Session clôturée" : "🎓 Clôturer la session"}
             </h2>
-            <p className="text-xs font-jetbrains mt-0.5" style={{ color: sessionClosed ? "#166534" : "#b45309" }}>
+            <p className="text-xs mt-0.5" style={{ color: sessionClosed ? "#166534" : "#b45309" }}>
               {sessionClosed ? (
                 "Cette session a été clôturée : stagiaires passés en « Terminé », certificat + attestation envoyés."
               ) : (
@@ -353,7 +347,7 @@ function SatisfactionPage({ id }: { id: string }) {
                 <span style={{ color: "#991b1b" }}> · {closeResult.failed} erreur{closeResult.failed > 1 ? "s" : ""}</span>
               )}
             </div>
-            <ul className="space-y-1 text-xs font-jetbrains">
+            <ul className="space-y-1 text-xs">
               {closeResult.promotions.map((p) => {
                 const eot = p.endOfTrainingTriggered;
                 const docsOk = eot?.emailSent === true;
@@ -410,7 +404,7 @@ function PreviewModal({
             <h2 className="text-lg font-bold" style={{ color: "#1f2244" }}>
               Aperçu du formulaire stagiaire
             </h2>
-            <p className="text-xs font-jetbrains mt-0.5" style={{ color: "#727485" }}>
+            <p className="text-xs mt-0.5" style={{ color: "#727485" }}>
               Lecture seule — aucune action n&apos;est enregistrée.
             </p>
           </div>
@@ -426,12 +420,12 @@ function PreviewModal({
 
         <div className="overflow-y-auto p-6">
           {loading && (
-            <p className="text-sm font-jetbrains text-center py-12" style={{ color: "#727485" }}>
+            <p className="text-sm text-center py-12" style={{ color: "#727485" }}>
               Chargement...
             </p>
           )}
           {!loading && !preview && (
-            <p className="text-sm font-jetbrains text-center py-12" style={{ color: "#991b1b" }}>
+            <p className="text-sm text-center py-12" style={{ color: "#991b1b" }}>
               Impossible de charger l&apos;aperçu.
             </p>
           )}
@@ -442,7 +436,7 @@ function PreviewModal({
           <button
             onClick={onClose}
             className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
-            style={{ backgroundColor: "#1f2244", color: "white" }}
+            style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
           >
             Fermer
           </button>
@@ -456,7 +450,7 @@ function PreviewContent({ preview }: { preview: PreviewData }) {
   let questionIndex = 0;
   return (
     <div className="space-y-5">
-      <div className="p-3 rounded-lg text-xs font-jetbrains" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
+      <div className="p-3 rounded-lg text-xs" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
         <strong style={{ color: "#1f2244" }}>{preview.formation.nomLong}</strong> · Session {preview.session.code}
       </div>
       {preview.questions.map((q) => {
@@ -465,7 +459,7 @@ function PreviewContent({ preview }: { preview: PreviewData }) {
             <div key={q.name} className="pt-3 pb-1 border-b" style={{ borderColor: "#e5e7eb" }}>
               <h3 className="text-base font-bold" style={{ color: "#1f2244" }}>{q.label}</h3>
               {q.description && (
-                <p className="text-xs font-jetbrains mt-1" style={{ color: "#727485" }}>{q.description}</p>
+                <p className="text-xs mt-1" style={{ color: "#727485" }}>{q.description}</p>
               )}
             </div>
           );
@@ -478,9 +472,9 @@ function PreviewContent({ preview }: { preview: PreviewData }) {
               {q.required && <span style={{ color: "#ef4444" }}> *</span>}
             </div>
             {q.description && (
-              <p className="text-xs font-jetbrains mt-1" style={{ color: "#9ca3af" }}>{q.description}</p>
+              <p className="text-xs mt-1" style={{ color: "#9ca3af" }}>{q.description}</p>
             )}
-            <div className="mt-2 text-xs font-jetbrains" style={{ color: "#727485" }}>
+            <div className="mt-2 text-xs" style={{ color: "#727485" }}>
               {q.type === "likert_5" && (
                 <span>
                   Échelle 1 à 5 ({q.leftLabel || "min"} → {q.rightLabel || "max"})
@@ -510,7 +504,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="min-h-screen py-10 px-4" style={{ backgroundColor: "#f8fafc" }}>
       <div className="max-w-5xl mx-auto">
-        <Suspense fallback={<div className="py-12 text-center font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
+        <Suspense fallback={<div className="py-12 text-center text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
           <SatisfactionPage id={id} />
         </Suspense>
       </div>

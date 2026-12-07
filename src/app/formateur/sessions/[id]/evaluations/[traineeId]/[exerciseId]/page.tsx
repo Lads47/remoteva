@@ -5,6 +5,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError, apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
+import { SessionNav } from "@/app/formateur/_components/FormateurNav";
 
 type Score = "" | "acquis" | "en_cours" | "non_acquis";
 
@@ -178,12 +179,12 @@ function EvaluationFormInner({
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
   if (error || !data) {
     return (
       <div className="text-center py-12">
-        <p className="font-jetbrains text-sm" style={{ color: "#991b1b" }}>{error || "Évaluation indisponible"}</p>
+        <p className="text-sm" style={{ color: "#991b1b" }}>{error || "Évaluation indisponible"}</p>
         <Link
           href={`/formateur/sessions/${sessionId}/evaluations?token=${encodeURIComponent(token)}`}
           className="mt-4 inline-block underline text-sm"
@@ -200,18 +201,13 @@ function EvaluationFormInner({
   return (
     <div>
       <div className="mb-6">
-        <Link
-          href={`/formateur/sessions/${sessionId}/evaluations?token=${encodeURIComponent(token)}`}
-          className="text-xs font-jetbrains underline"
-          style={{ color: "#727485" }}
-        >
-          ← Retour à la matrice
-        </Link>
-        <div className="mt-2 flex items-center gap-2 flex-wrap">
-          <span className="px-2 py-0.5 rounded text-xs font-jetbrains" style={{ backgroundColor: "#1f2244", color: "white" }}>
+        {/* Onglet « Évaluations » actif : il ramène à la matrice */}
+        <SessionNav sessionId={sessionId} token={token} active="evaluations" />
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2 py-0.5 rounded text-xs" style={{ backgroundColor: "#1f2244", color: "white" }}>
             Exercice {data.exercise.ordre}
           </span>
-          <span className="text-sm font-jetbrains" style={{ color: "#727485" }}>
+          <span className="text-sm" style={{ color: "#727485" }}>
             {data.trainee.prenom} {data.trainee.nom}
           </span>
         </div>
@@ -219,12 +215,12 @@ function EvaluationFormInner({
           {data.exercise.titre}
         </h1>
         {data.exercise.description && (
-          <p className="text-sm mt-2 font-jetbrains whitespace-pre-line" style={{ color: "#727485" }}>
+          <p className="text-sm mt-2 whitespace-pre-line" style={{ color: "#727485" }}>
             {data.exercise.description}
           </p>
         )}
         {data.evaluatedAt && (
-          <p className="text-xs mt-2 font-jetbrains" style={{ color: "#9ca3af" }}>
+          <p className="text-xs mt-2 tabular-nums" style={{ color: "#9ca3af" }}>
             Dernière saisie : {new Date(data.evaluatedAt).toLocaleString("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
             {data.evaluatorName ? ` · par ${data.evaluatorName}` : ""}
           </p>
@@ -233,7 +229,7 @@ function EvaluationFormInner({
 
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -247,14 +243,14 @@ function EvaluationFormInner({
           Critères évalués ({scoredCount}/{data.criteria.length})
         </h2>
         {data.criteria.length === 0 ? (
-          <p className="text-sm font-jetbrains italic" style={{ color: "#9ca3af" }}>
+          <p className="text-sm italic" style={{ color: "#9ca3af" }}>
             Aucun critère défini pour cet exercice.
           </p>
         ) : (
           data.criteria.map((c) => (
             <div key={c.id} className="p-4 rounded-xl border" style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}>
               <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-xs font-jetbrains" style={{ color: "#9ca3af" }}>{c.ordre}.</span>
+                <span className="text-xs" style={{ color: "#9ca3af" }}>{c.ordre}.</span>
                 <p className="font-medium" style={{ color: "#1f2244" }}>{c.libelle}</p>
               </div>
               <div className="flex gap-2 flex-wrap mb-2">
@@ -282,7 +278,7 @@ function EvaluationFormInner({
                 value={c.comment}
                 onChange={(e) => patchCriterion(c.id, { comment: e.target.value })}
                 placeholder="Commentaire (optionnel)"
-                className="w-full text-xs font-jetbrains px-2 py-1 rounded border"
+                className="w-full text-xs px-2 py-1 rounded border"
                 style={{ borderColor: "#e5e7eb", color: "#1f2244" }}
               />
             </div>
@@ -295,7 +291,7 @@ function EvaluationFormInner({
         <h2 className="text-sm font-semibold uppercase tracking-wide mb-3" style={{ color: "#1f2244" }}>
           Synthèse de l&apos;exercice
         </h2>
-        <label className="block text-xs font-jetbrains mb-2" style={{ color: "#727485" }}>
+        <label className="block text-xs mb-2" style={{ color: "#727485" }}>
           Note globale du formateur sur l&apos;exercice
         </label>
         <div className="flex gap-2 flex-wrap mb-2">
@@ -327,7 +323,7 @@ function EvaluationFormInner({
           const opt = SCORE_OPTIONS.find((o) => o.value === suggested);
           if (!opt) return null;
           return (
-            <div className="mb-4 flex items-center gap-2 flex-wrap text-xs font-jetbrains" style={{ color: "#727485" }}>
+            <div className="mb-4 flex items-center gap-2 flex-wrap text-xs" style={{ color: "#727485" }}>
               <span>Suggestion d&apos;après les critères :</span>
               <button
                 onClick={() =>
@@ -347,7 +343,7 @@ function EvaluationFormInner({
             </div>
           );
         })()}
-        <label className="block text-xs font-jetbrains mb-2" style={{ color: "#727485" }}>
+        <label className="block text-xs mb-2" style={{ color: "#727485" }}>
           Observations du formateur (visibles dans le PDF de synthèse)
         </label>
         <textarea
@@ -355,7 +351,7 @@ function EvaluationFormInner({
           onChange={(e) => setData((prev) => (prev ? { ...prev, observations: e.target.value } : prev))}
           placeholder="Points forts, difficultés rencontrées, suites pédagogiques proposées..."
           rows={4}
-          className="w-full text-sm font-jetbrains px-3 py-2 rounded border resize-y"
+          className="w-full text-sm px-3 py-2 rounded border resize-y"
           style={{ borderColor: "#e5e7eb", color: "#1f2244" }}
         />
       </div>
@@ -365,18 +361,18 @@ function EvaluationFormInner({
         <h2 className="text-sm font-semibold uppercase tracking-wide mb-2" style={{ color: "#1f2244" }}>
           PDF de synthèse & archivage Drive
         </h2>
-        <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+        <p className="text-xs mb-3" style={{ color: "#727485" }}>
           Le PDF reprend la grille complète + tes observations. Il est rangé dans
           {" "}<code>03_EVALUATIONS / {data.trainee.prenom} {data.trainee.nom}</code> sur le Drive de la session.
           {" "}Tu peux le régénérer à tout moment : la version précédente part à la corbeille.
         </p>
         <div className="flex gap-2 items-center flex-wrap">
           {data.driveFileId ? (
-            <span className="text-xs font-jetbrains px-2 py-1 rounded bg-green-50 text-green-800">
+            <span className="text-xs tabular-nums px-2 py-1 rounded bg-green-50 text-green-800">
               ✓ Drive · synchronisé {data.driveSyncedAt ? `(${new Date(data.driveSyncedAt).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })})` : ""}
             </span>
           ) : (
-            <span className="text-xs font-jetbrains px-2 py-1 rounded bg-amber-50 text-amber-800">
+            <span className="text-xs px-2 py-1 rounded bg-amber-50 text-amber-800">
               ⚠ Pas encore archivé
             </span>
           )}
@@ -386,7 +382,7 @@ function EvaluationFormInner({
               target="_blank"
               rel="noreferrer"
               className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
-              style={{ borderColor: "#1f2244", color: "#1f2244" }}
+              style={{ borderColor: "#7dcef5", color: "#1f2244" }}
             >
               Ouvrir dans Drive ↗
             </a>
@@ -396,7 +392,7 @@ function EvaluationFormInner({
             target="_blank"
             rel="noreferrer"
             className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
-            style={{ borderColor: "#1f2244", color: "#1f2244" }}
+            style={{ borderColor: "#7dcef5", color: "#1f2244" }}
           >
             Aperçu PDF
           </a>
@@ -410,7 +406,7 @@ function EvaluationFormInner({
           </button>
         </div>
         {data.driveSyncError && (
-          <p className="mt-2 text-xs font-jetbrains" style={{ color: "#991b1b" }}>
+          <p className="mt-2 text-xs" style={{ color: "#991b1b" }}>
             Dernière erreur Drive : {data.driveSyncError}
           </p>
         )}
@@ -430,7 +426,7 @@ function EvaluationFormInner({
           onClick={() => save({ andReturn: true })}
           disabled={saving}
           className="text-sm px-5 py-2 rounded-full cursor-pointer disabled:opacity-50"
-          style={{ backgroundColor: "#1f2244", color: "white" }}
+          style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
         >
           {saving ? "Sauvegarde..." : "Enregistrer & retour"}
         </button>
@@ -454,8 +450,8 @@ export default function Page({
   const { id, traineeId, exerciseId } = use(params);
   return (
     <div className="min-h-screen py-10 px-4" style={{ backgroundColor: "#f8fafc" }}>
-      <div className="max-w-3xl mx-auto">
-        <Suspense fallback={<div className="py-12 text-center font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
+      <div className="max-w-5xl mx-auto">
+        <Suspense fallback={<div className="py-12 text-center text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
           <EvaluationFormInner sessionId={id} traineeId={traineeId} exerciseId={exerciseId} />
         </Suspense>
       </div>

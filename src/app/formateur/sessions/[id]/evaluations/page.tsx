@@ -4,6 +4,7 @@ import { Suspense, use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ApiError, apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
+import { SessionNav } from "@/app/formateur/_components/FormateurNav";
 
 interface ExerciseLite {
   id: string;
@@ -130,12 +131,12 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
   }, [id, token]);
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
   if (error || !data) {
     return (
       <div className="text-center py-12">
-        <p className="font-jetbrains text-sm" style={{ color: "#991b1b" }}>{error || "Données indisponibles"}</p>
+        <p className="text-sm" style={{ color: "#991b1b" }}>{error || "Données indisponibles"}</p>
         <Link
           href={`/formateur/sessions/${id}?token=${encodeURIComponent(token)}`}
           className="mt-4 inline-block underline text-sm"
@@ -151,10 +152,18 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
     return (
       <div>
         <Header sessionId={id} token={token} />
-        <div className="text-center py-12 border rounded-xl font-jetbrains text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
-          Aucune grille d&apos;évaluation pratique n&apos;a été configurée pour cette formation.
-          <br />
-          Demande à l&apos;administrateur de la définir dans <code>/admin/formations</code> → « Grille éval ».
+        <div className="text-center py-12 px-4 border rounded-xl text-sm" style={{ borderColor: "#e5e7eb", color: "#727485", backgroundColor: "white" }}>
+          Aucune grille d&apos;évaluation pratique n&apos;est encore configurée pour cette formation.
+          <div className="mt-4">
+            {/* Le formateur peut créer la grille lui-même depuis l'onglet « Grille » */}
+            <Link
+              href={`/formateur/sessions/${id}/evaluation-grid?token=${encodeURIComponent(token)}`}
+              className="inline-block px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
+            >
+              Créer la grille d&apos;évaluation
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -164,7 +173,7 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
     return (
       <div>
         <Header sessionId={id} token={token} />
-        <div className="text-center py-12 border rounded-xl font-jetbrains text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
+        <div className="text-center py-12 border rounded-xl text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
           Aucun stagiaire inscrit dans cette session.
         </div>
       </div>
@@ -181,7 +190,7 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
     <div>
       <Header sessionId={id} token={token} />
 
-      <div className="mb-4 p-3 rounded-lg text-xs font-jetbrains" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
+      <div className="mb-4 p-3 rounded-lg text-xs" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
         Clique sur une cellule pour évaluer un stagiaire sur un exercice. La couleur indique le résultat final saisi
         (<span className="px-1.5 py-0.5 rounded" style={{ backgroundColor: "#dcfce7", color: "#166534" }}>Acquis</span> /
         <span className="px-1.5 py-0.5 rounded ml-1" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>En cours</span> /
@@ -191,7 +200,7 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
       </div>
 
       {/* Barre de contrôle pli/dépli */}
-      <div className="mb-3 flex items-center gap-2 flex-wrap text-xs font-jetbrains">
+      <div className="mb-3 flex items-center gap-2 flex-wrap text-xs">
         <span style={{ color: "#727485" }}>Vue :</span>
         <button
           onClick={expandAll}
@@ -219,8 +228,8 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
               onClick={() => focusOn(ex.id)}
               className="px-3 py-1 rounded-full cursor-pointer transition-all"
               style={{
-                backgroundColor: isFocused ? "#1f2244" : "#f3f4f6",
-                color: isFocused ? "white" : "#1f2244",
+                backgroundColor: isFocused ? "#7dcef5" : "#f3f4f6",
+                color: "#1f2244",
                 fontWeight: isFocused ? 600 : 400,
               }}
               title={ex.titre}
@@ -255,9 +264,9 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
                   >
                     {isCollapsed ? (
                       <div className="flex flex-col items-center gap-1">
-                        <span className="text-xs font-jetbrains" style={{ color: "#727485" }}>▶</span>
+                        <span className="text-xs" style={{ color: "#727485" }}>▶</span>
                         <span
-                          className="px-1.5 py-0.5 rounded text-[10px] font-jetbrains"
+                          className="px-1.5 py-0.5 rounded text-[10px]"
                           style={{ backgroundColor: "#1f2244", color: "white" }}
                         >
                           {ex.ordre}
@@ -265,9 +274,9 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
                       </div>
                     ) : (
                       <div className="flex items-start gap-1">
-                        <span className="text-xs font-jetbrains mt-0.5" style={{ color: "#727485" }}>▼</span>
+                        <span className="text-xs mt-0.5" style={{ color: "#727485" }}>▼</span>
                         <div className="flex-1 min-w-0">
-                          <div className="font-jetbrains text-[10px]" style={{ color: "#727485" }}>
+                          <div className="text-[10px]" style={{ color: "#727485" }}>
                             Exercice {ex.ordre} · {ex.totalCriteria} critère{ex.totalCriteria > 1 ? "s" : ""}
                           </div>
                           <div className="font-semibold text-xs" style={{ color: "#1f2244" }}>
@@ -316,7 +325,7 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
                     <td key={ex.id} className="px-2 py-2">
                       <Link
                         href={`/formateur/sessions/${id}/evaluations/${tr.id}/${ex.id}?token=${encodeURIComponent(token)}`}
-                        className="block text-center px-3 py-1.5 rounded-full text-xs font-jetbrains cursor-pointer hover:opacity-80"
+                        className="block text-center px-3 py-1.5 rounded-full text-xs cursor-pointer hover:opacity-80"
                         style={{ backgroundColor: chip.bg, color: chip.color }}
                       >
                         {chip.label}
@@ -336,14 +345,8 @@ function EvaluationsMatrixInner({ id }: { id: string }) {
 function Header({ sessionId, token }: { sessionId: string; token: string }) {
   return (
     <div className="mb-6">
-      <Link
-        href={`/formateur/sessions/${sessionId}?token=${encodeURIComponent(token)}`}
-        className="text-xs font-jetbrains underline"
-        style={{ color: "#727485" }}
-      >
-        ← Retour à la session
-      </Link>
-      <h1 className="text-3xl font-bold mt-2" style={{ color: "#1f2244" }}>
+      <SessionNav sessionId={sessionId} token={token} active="evaluations" />
+      <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: "#1f2244" }}>
         Évaluations pratiques
       </h1>
     </div>
@@ -398,7 +401,7 @@ function TraineeGlobalActions({
         href={`/api/formateur/sessions/${sessionId}/evaluations/${traineeId}/global-pdf?token=${encodeURIComponent(token)}`}
         target="_blank"
         rel="noreferrer"
-        className="text-[10px] font-jetbrains px-2 py-0.5 rounded-full border cursor-pointer hover:bg-gray-50"
+        className="text-[10px] px-2 py-0.5 rounded-full border cursor-pointer hover:bg-gray-50"
         style={{ borderColor: "#e5e7eb", color: "#1f2244" }}
         title="Aperçu PDF complet de tous les exercices de ce stagiaire"
       >
@@ -407,7 +410,7 @@ function TraineeGlobalActions({
       <button
         onClick={syncGlobal}
         disabled={syncing}
-        className="text-[10px] font-jetbrains px-2 py-0.5 rounded-full cursor-pointer disabled:opacity-50"
+        className="text-[10px] px-2 py-0.5 rounded-full cursor-pointer disabled:opacity-50"
         style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
         title="Génère et archive le PDF dans 03_EVALUATIONS sur Drive"
       >
@@ -418,7 +421,7 @@ function TraineeGlobalActions({
           href={driveUrl}
           target="_blank"
           rel="noreferrer"
-          className="text-[10px] font-jetbrains px-2 py-0.5 rounded-full border cursor-pointer"
+          className="text-[10px] px-2 py-0.5 rounded-full border cursor-pointer"
           style={{ borderColor: "#166534", color: "#166534", backgroundColor: "#dcfce7" }}
         >
           ✓ Drive ↗
@@ -426,7 +429,7 @@ function TraineeGlobalActions({
       )}
       {status && (
         <span
-          className={`text-[10px] font-jetbrains px-2 py-0.5 rounded ${
+          className={`text-[10px] px-2 py-0.5 rounded ${
             status.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -441,8 +444,8 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   return (
     <div className="min-h-screen py-10 px-4" style={{ backgroundColor: "#f8fafc" }}>
-      <div className="max-w-6xl mx-auto">
-        <Suspense fallback={<div className="py-12 text-center font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
+      <div className="max-w-5xl mx-auto">
+        <Suspense fallback={<div className="py-12 text-center text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
           <EvaluationsMatrixInner id={id} />
         </Suspense>
       </div>

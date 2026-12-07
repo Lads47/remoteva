@@ -10,6 +10,7 @@ import { useSearchParams } from "next/navigation";
 import type { PrerequisField } from "@/lib/formation-prerequis";
 import { apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
 import PrerequisFieldsEditor from "@/components/PrerequisFieldsEditor";
+import { FormateurHeader } from "@/app/formateur/_components/FormateurNav";
 
 function PrerequisInner({ formationId }: { formationId: string }) {
   const params = useSearchParams();
@@ -84,12 +85,12 @@ function PrerequisInner({ formationId }: { formationId: string }) {
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="font-jetbrains text-sm" style={{ color: "#991b1b" }}>{error}</p>
+        <p className="text-sm" style={{ color: "#991b1b" }}>{error}</p>
         <Link href={backHref} className="mt-4 inline-block underline text-sm" style={{ color: "#1f2244" }}>
           ← Retour à l&apos;accueil
         </Link>
@@ -98,10 +99,8 @@ function PrerequisInner({ formationId }: { formationId: string }) {
   }
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <Link href={backHref} className="text-xs font-jetbrains underline" style={{ color: "#727485" }}>
-        ← Retour à l&apos;accueil
-      </Link>
+    <div>
+      <FormateurHeader token={token} />
 
       <div className="mt-2 mb-4">
         {formation && (
@@ -113,25 +112,25 @@ function PrerequisInner({ formationId }: { formationId: string }) {
           Pré-requis &amp; analyse du besoin
         </h1>
         {formation && (
-          <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>{formation.nomLong}</p>
+          <p className="text-sm mt-1" style={{ color: "#727485" }}>{formation.nomLong}</p>
         )}
       </div>
 
-      <div className="mb-4 p-3 rounded-lg text-xs font-jetbrains" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
+      <div className="mb-4 p-3 rounded-lg text-xs" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
         Ces questions composent la section &laquo; Pré-requis et analyse du besoin &raquo; du formulaire
         d&apos;inscription des stagiaires. Elles s&apos;appliquent à toutes les sessions de la formation.
         L&apos;organisme de formation est notifié de chaque modification.
       </div>
 
       {usingDefault && (
-        <div className="mb-4 p-3 rounded-lg text-xs font-jetbrains" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+        <div className="mb-4 p-3 rounded-lg text-xs" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
           Schéma par défaut affiché. Modifie et enregistre pour le personnaliser.
         </div>
       )}
 
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -152,8 +151,8 @@ function PrerequisInner({ formationId }: { formationId: string }) {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-          style={{ backgroundColor: "#1f2244" }}
+          className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+          style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
         >
           {saving ? "Enregistrement..." : "Enregistrer"}
         </button>
@@ -164,9 +163,14 @@ function PrerequisInner({ formationId }: { formationId: string }) {
 
 export default function FormateurFormationPrerequisPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  // Cadre commun de l'espace formateur (cette page n'en avait pas).
   return (
-    <Suspense fallback={<div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
-      <PrerequisInner formationId={id} />
-    </Suspense>
+    <div className="min-h-screen py-10 px-4" style={{ backgroundColor: "#f8fafc" }}>
+      <div className="max-w-3xl mx-auto">
+        <Suspense fallback={<div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
+          <PrerequisInner formationId={id} />
+        </Suspense>
+      </div>
+    </div>
   );
 }
