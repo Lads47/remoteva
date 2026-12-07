@@ -225,7 +225,7 @@ export default function FormationsPage() {
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
 
   return (
@@ -235,7 +235,7 @@ export default function FormationsPage() {
           <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
             Catalogue des formations
           </h1>
-          <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+          <p className="text-sm mt-1" style={{ color: "#727485" }}>
             Configure le catalogue de formations (paramètres Sellsy + templates Drive)
           </p>
         </div>
@@ -243,8 +243,8 @@ export default function FormationsPage() {
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               + Nouvelle formation
             </button>
@@ -254,7 +254,7 @@ export default function FormationsPage() {
 
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -331,7 +331,7 @@ export default function FormationsPage() {
                 className="input"
                 placeholder={`Ex :\nÀ l'issue de la formation, le stagiaire sera capable de :\n— Configurer une régie multicaméra dans vMix\n— Gérer les transitions et l'incrustation en direct\n— Diffuser un live multi-plateformes`}
               />
-              <p className="mt-1 text-xs font-jetbrains" style={{ color: "#727485" }}>
+              <p className="mt-1 text-xs" style={{ color: "#727485" }}>
                 Ce texte est repris dans la convocation à la place de <code>{"{{FORMATION_DESCRIPTION}}"}</code>, et dans le PDF d&apos;évaluation. Soigne-le : c&apos;est ce qui décrit les objectifs pédagogiques aux stagiaires en amont de la formation.
               </p>
             </Field>
@@ -384,7 +384,7 @@ export default function FormationsPage() {
                 value={form.driveDossierRacineId}
                 onChange={(e) => setForm({ ...form, driveDossierRacineId: e.target.value })}
                 placeholder="0ALeGbEg0d77jUk9PVA"
-                className="input font-jetbrains text-xs"
+                className="input text-xs"
               />
             </Field>
             <Field label="Dossier parent des sessions" full>
@@ -392,7 +392,7 @@ export default function FormationsPage() {
                 type="text"
                 value={form.driveDossierSessionsId}
                 onChange={(e) => setForm({ ...form, driveDossierSessionsId: e.target.value })}
-                className="input font-jetbrains text-xs"
+                className="input text-xs"
               />
             </Field>
             <Field
@@ -405,7 +405,7 @@ export default function FormationsPage() {
                 value={form.driveTemplateProgrammeId}
                 onChange={(e) => setForm({ ...form, driveTemplateProgrammeId: e.target.value })}
                 placeholder="ex: 1abc...XYZ"
-                className="input font-jetbrains text-xs"
+                className="input text-xs"
               />
             </Field>
           </Section>
@@ -416,8 +416,8 @@ export default function FormationsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white disabled:opacity-50"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium disabled:opacity-50"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               {saving ? "Enregistrement..." : editingId ? "Mettre à jour" : "Créer"}
             </button>
@@ -449,7 +449,7 @@ export default function FormationsPage() {
       )}
 
       {showForm ? null : formations.length === 0 ? (
-        <div className="text-center py-12 border rounded-lg font-jetbrains text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
+        <div className="text-center py-12 border rounded-lg text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
           Aucune formation. Crée la première via &laquo; + Nouvelle formation &raquo;.
         </div>
       ) : (
@@ -457,7 +457,7 @@ export default function FormationsPage() {
           {/* Toggle d'affichage des formations archivées */}
           {formations.some((f) => !f.active) && (
             <div className="flex items-center justify-end mb-3">
-              <label className="flex items-center gap-2 text-xs font-jetbrains cursor-pointer" style={{ color: "#727485" }}>
+              <label className="flex items-center gap-2 text-xs cursor-pointer" style={{ color: "#727485" }}>
                 <input
                   type="checkbox"
                   checked={showArchived}
@@ -556,8 +556,8 @@ function FormationRow({
 
   return (
     <div
-      className="p-4 rounded-lg border flex items-center justify-between"
-      style={{ borderColor: "#e5e7eb" }}
+      className="p-4 rounded-xl border flex items-center justify-between gap-4 flex-wrap"
+      style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}
     >
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3 flex-wrap">
@@ -569,7 +569,7 @@ function FormationRow({
           </span>
           {!f.active && (
             <span
-              className="px-2 py-0.5 rounded text-xs font-jetbrains"
+              className="px-2 py-0.5 rounded text-xs"
               style={{ backgroundColor: "#fed7aa", color: "#9a3412" }}
               title="Formation archivée — n'apparaît plus dans le sélecteur de création de session ni sur le site public"
             >
@@ -580,11 +580,11 @@ function FormationRow({
             {f.nomLong}
           </h3>
         </div>
-        <div className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+        <div className="text-sm mt-1 tabular-nums" style={{ color: "#727485" }}>
           {f.prixHT.toLocaleString("fr-FR")} € HT · {f.dureeJours} jour
           {f.dureeJours > 1 ? "s" : ""}
         </div>
-        <div className="text-xs mt-1 flex gap-3 font-jetbrains" style={{ color: "#9ca3af" }}>
+        <div className="text-xs mt-1 flex gap-3" style={{ color: "#9ca3af" }}>
           <span>Sellsy: {f.sellsyServiceId ? "ok" : "à configurer"}</span>
           <span>Drive: {f.driveDossierRacineId ? "ok" : "à configurer"}</span>
         </div>
@@ -593,8 +593,8 @@ function FormationRow({
         {/* Action primaire : voir les sessions de cette formation */}
         <Link
           href={`/admin/formations/sessions?formationId=${f.id}`}
-          className="text-xs px-3 py-1.5 rounded-full text-white cursor-pointer"
-          style={{ backgroundColor: "#1f2244" }}
+          className="text-xs px-3 py-1.5 rounded-full cursor-pointer"
+          style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
         >
           Sessions →
         </Link>
@@ -602,8 +602,8 @@ function FormationRow({
         {/* Action secondaire : éditer les infos de la formation */}
         <button
           onClick={onEdit}
-          className="text-xs px-3 py-1.5 rounded-full cursor-pointer"
-          style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
+          className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
+          style={{ borderColor: "#7dcef5", color: "#1f2244" }}
         >
           Modifier
         </button>
@@ -613,7 +613,7 @@ function FormationRow({
           <button
             onClick={() => setMenuOpen((v) => !v)}
             className="text-xs px-3 py-1.5 rounded-full border cursor-pointer flex items-center gap-1"
-            style={{ borderColor: "#1f2244", color: "#1f2244" }}
+            style={{ borderColor: "#7dcef5", color: "#1f2244" }}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
           >
@@ -639,7 +639,7 @@ function FormationRow({
                     <span className="block text-sm font-medium" style={{ color: "#1f2244" }}>
                       {item.label}
                     </span>
-                    <span className="block text-xs font-jetbrains mt-0.5" style={{ color: "#9ca3af" }}>
+                    <span className="block text-xs mt-0.5" style={{ color: "#9ca3af" }}>
                       {item.hint}
                     </span>
                   </span>
@@ -695,7 +695,7 @@ function Section({
         <h3 className="text-sm font-semibold uppercase tracking-wide" style={{ color: "#1f2244" }}>
           {title}
         </h3>
-        {hint && <p className="text-xs mt-0.5 font-jetbrains" style={{ color: "#727485" }}>{hint}</p>}
+        {hint && <p className="text-xs mt-0.5" style={{ color: "#727485" }}>{hint}</p>}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{children}</div>
     </div>
@@ -722,7 +722,7 @@ function Field({
         {required && <span className="text-red-500"> *</span>}
       </label>
       {children}
-      {hint && <p className="text-xs mt-1 font-jetbrains" style={{ color: "#727485" }}>{hint}</p>}
+      {hint && <p className="text-xs mt-1" style={{ color: "#727485" }}>{hint}</p>}
     </div>
   );
 }

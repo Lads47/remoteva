@@ -118,12 +118,12 @@ export default function PrerequisEditorPage({ params }: { params: Promise<{ id: 
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
   if (error || !formation) {
     return (
       <div className="text-center py-12">
-        <p className="font-jetbrains text-sm" style={{ color: "#727485" }}>{error || "Formation introuvable"}</p>
+        <p className="text-sm" style={{ color: "#727485" }}>{error || "Formation introuvable"}</p>
         <Link href="/admin/formations/catalogue" className="mt-4 inline-block underline text-sm" style={{ color: "#1f2244" }}>
           ← Retour au catalogue
         </Link>
@@ -142,11 +142,11 @@ export default function PrerequisEditorPage({ params }: { params: Promise<{ id: 
         <h1 className="text-3xl font-bold mt-1" style={{ color: "#1f2244" }}>
           Pré-requis · {formation.nomLong}
         </h1>
-        <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+        <p className="text-sm mt-1" style={{ color: "#727485" }}>
           Édite les questions du formulaire d&apos;inscription pour cette formation (section &laquo; Pré-requis et analyse du besoin &raquo;).
         </p>
         {usingDefault && (
-          <p className="mt-2 text-xs font-jetbrains px-3 py-2 rounded inline-block" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+          <p className="mt-2 text-xs px-3 py-2 rounded inline-block" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
             Schéma par défaut affiché. Modifie et enregistre pour le personnaliser.
           </p>
         )}
@@ -154,7 +154,7 @@ export default function PrerequisEditorPage({ params }: { params: Promise<{ id: 
 
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -184,8 +184,8 @@ export default function PrerequisEditorPage({ params }: { params: Promise<{ id: 
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-          style={{ backgroundColor: "#1f2244" }}
+          className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+          style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
         >
           {saving ? "Enregistrement..." : "Enregistrer"}
         </button>

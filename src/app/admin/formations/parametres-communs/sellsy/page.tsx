@@ -108,7 +108,7 @@ export default function SellsyConfigPage() {
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
 
   return (
@@ -117,7 +117,7 @@ export default function SellsyConfigPage() {
         <h2 className="text-xl font-semibold" style={{ color: "#1f2244" }}>
           Intégration Sellsy
         </h2>
-        <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+        <p className="text-sm mt-1" style={{ color: "#727485" }}>
           Connecte chaque statut EVA à l&apos;étape correspondante de ta pipeline Sellsy. À chaque
           changement de statut côté EVA, l&apos;opportunité Sellsy passera automatiquement à
           l&apos;étape associée.
@@ -125,11 +125,11 @@ export default function SellsyConfigPage() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-800 text-sm font-jetbrains">{error}</div>
+        <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-800 text-sm">{error}</div>
       )}
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -144,7 +144,7 @@ export default function SellsyConfigPage() {
             <div className="text-xs font-medium uppercase tracking-wide" style={{ color: "#727485" }}>
               Pipeline Sellsy synchronisé
             </div>
-            <div className="text-sm font-jetbrains mt-0.5" style={{ color: "#1f2244" }}>
+            <div className="text-sm mt-0.5" style={{ color: "#1f2244" }}>
               {pipelines.find((p) => p.id === pipelineId)?.label ?? "Formation"} ({pipelineId})
             </div>
           </div>
@@ -152,9 +152,9 @@ export default function SellsyConfigPage() {
       )}
 
       {pipelines.length === 0 && !loading && (
-        <div className="mb-6 p-3 rounded-lg bg-yellow-50 text-yellow-800 text-sm font-jetbrains">
+        <div className="mb-6 p-3 rounded-lg bg-yellow-50 text-yellow-800 text-sm">
           Aucun pipeline retourné par Sellsy. Vérifie que ton compte a bien un pipeline et que les
-          credentials Sellsy sont configurés dans le <code className="font-jetbrains">.env</code>.
+          credentials Sellsy sont configurés dans le <code>.env</code>.
         </div>
       )}
 
@@ -164,15 +164,15 @@ export default function SellsyConfigPage() {
           <h2 className="text-sm font-semibold uppercase tracking-wide mb-3" style={{ color: "#1f2244" }}>
             Mapping statuts EVA ↔ étapes Sellsy
           </h2>
-          <p className="text-xs font-jetbrains mb-4" style={{ color: "#727485" }}>
+          <p className="text-xs mb-4" style={{ color: "#727485" }}>
             Tu peux laisser certains statuts non mappés (par ex. <em>convoqué</em>, <em>en formation</em>,
             <em>terminé</em>) — ces statuts purement pédagogiques ne touchent pas Sellsy.
           </p>
 
           {loadingSteps ? (
-            <p className="font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement des étapes...</p>
+            <p className="text-sm" style={{ color: "#727485" }}>Chargement des étapes...</p>
           ) : steps.length === 0 ? (
-            <p className="font-jetbrains text-sm" style={{ color: "#92400e" }}>
+            <p className="text-sm" style={{ color: "#92400e" }}>
               Aucune étape retournée pour ce pipeline.
             </p>
           ) : (
@@ -187,7 +187,7 @@ export default function SellsyConfigPage() {
                     <div className="text-sm font-medium" style={{ color: "#1f2244" }}>
                       {EVA_STATUS_LABELS[status]}
                     </div>
-                    <div className="text-xs font-jetbrains" style={{ color: "#9ca3af" }}>
+                    <div className="text-xs" style={{ color: "#9ca3af" }}>
                       {status}
                     </div>
                   </div>
@@ -223,8 +223,8 @@ export default function SellsyConfigPage() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-          style={{ backgroundColor: "#1f2244" }}
+          className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+          style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
         >
           {saving ? "Enregistrement..." : "Enregistrer la configuration"}
         </button>

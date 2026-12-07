@@ -64,7 +64,7 @@ export default function DriveConfigPage() {
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
 
   return (
@@ -73,7 +73,7 @@ export default function DriveConfigPage() {
         <h2 className="text-xl font-semibold" style={{ color: "#1f2244" }}>
           Templates Drive par défaut
         </h2>
-        <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+        <p className="text-sm mt-1" style={{ color: "#727485" }}>
           Ces templates sont utilisés <strong>par défaut</strong> quand une formation n&apos;a pas son
           propre template configuré. Pratique pour partager une convocation / convention commune entre
           toutes tes formations, tout en gardant la possibilité d&apos;en surcharger une formation
@@ -82,13 +82,13 @@ export default function DriveConfigPage() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3 rounded-lg text-sm font-jetbrains bg-red-50 text-red-800">
+        <div className="mb-4 p-3 rounded-lg text-sm bg-red-50 text-red-800">
           {error}
         </div>
       )}
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -138,7 +138,7 @@ export default function DriveConfigPage() {
           <h2 className="text-sm font-semibold uppercase tracking-wide mb-1" style={{ color: "#1f2244" }}>
             Pièces jointes mails (PDF déjà finalisés)
           </h2>
-          <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+          <p className="text-xs mb-3" style={{ color: "#727485" }}>
             IDs Drive de PDF déjà rédigés (pas des templates à substituer). Ces fichiers sont joints automatiquement aux mails de convention/contrat et de convocation.
           </p>
         </div>
@@ -159,8 +159,8 @@ export default function DriveConfigPage() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-            style={{ backgroundColor: "#1f2244" }}
+            className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+            style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
           >
             {saving ? "Enregistrement..." : "Enregistrer"}
           </button>
@@ -174,7 +174,7 @@ export default function DriveConfigPage() {
         </div>
       </div>
 
-      <div className="mt-6 p-4 rounded-xl text-xs font-jetbrains" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
+      <div className="mt-6 p-4 rounded-xl text-xs" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
         <p>
           <strong style={{ color: "#1f2244" }}>Comment trouver l&apos;ID d&apos;un Google Doc</strong> : ouvre le doc dans Drive, regarde l&apos;URL :{" "}
           <code>docs.google.com/document/d/<strong>ID_ICI</strong>/edit</code>
@@ -188,7 +188,7 @@ export default function DriveConfigPage() {
       </div>
 
       {/* Variables disponibles */}
-      <div className="mt-4 p-4 rounded-xl text-xs font-jetbrains" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
+      <div className="mt-4 p-4 rounded-xl text-xs" style={{ backgroundColor: "#fafbff", color: "#727485" }}>
         <strong style={{ color: "#1f2244" }}>Variables disponibles dans les templates</strong>.
         Utilise la syntaxe <code>{"{{NOM_VARIABLE}}"}</code> (double accolades) dans tes Google Doc.
         Lors de la génération pour un stagiaire, elles sont remplacées par les valeurs réelles.
@@ -267,10 +267,10 @@ function TemplateField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Coller l'ID du Google Doc (ex : 1dR3806BnGR58SuO_p2zstNWCCRk4SA4V0lAdX1-R80s)"
-        className="w-full px-3 py-2 rounded-lg border text-xs font-jetbrains"
+        className="w-full px-3 py-2 rounded-lg border text-xs"
         style={{ borderColor: "#e5e7eb", color: "#1f2244" }}
       />
-      <p className="mt-1 text-xs font-jetbrains" style={{ color: "#727485" }}>
+      <p className="mt-1 text-xs" style={{ color: "#727485" }}>
         {help}
       </p>
     </div>

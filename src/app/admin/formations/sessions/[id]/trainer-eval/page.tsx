@@ -102,11 +102,11 @@ export default function TrainerEvalSessionAdminPage({ params }: { params: Promis
     }
   }
 
-  if (loading) return <div className="py-12 text-center font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+  if (loading) return <div className="py-12 text-center text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   if (error || !data) {
     return (
       <div className="py-12 text-center">
-        <p className="font-jetbrains text-sm" style={{ color: "#991b1b" }}>{error || "Erreur"}</p>
+        <p className="text-sm" style={{ color: "#991b1b" }}>{error || "Erreur"}</p>
       </div>
     );
   }
@@ -116,18 +116,18 @@ export default function TrainerEvalSessionAdminPage({ params }: { params: Promis
       <h1 className="text-3xl font-bold mb-1" style={{ color: "#1f2244" }}>
         Fiche satisfaction formateur
       </h1>
-      <p className="text-sm font-jetbrains mb-6" style={{ color: "#727485" }}>
+      <p className="text-sm mb-6" style={{ color: "#727485" }}>
         {data.formation.nomLong} · Session {data.session.code} (du {fmtDateFr(data.session.dateDebut)} au {fmtDateFr(data.session.dateFin)})
       </p>
 
       {feedback && (
-        <div className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
+        <div className={`mb-4 p-3 rounded-lg text-sm ${feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
           {feedback.msg}
         </div>
       )}
 
       {!data.trainer && (
-        <div className="p-6 rounded-xl border text-center font-jetbrains text-sm" style={{ borderColor: "#fde68a", backgroundColor: "#fffbeb", color: "#92400e" }}>
+        <div className="p-6 rounded-xl border text-center text-sm" style={{ borderColor: "#fde68a", backgroundColor: "#fffbeb", color: "#92400e" }}>
           Aucun formateur assigné à cette session. La fiche ne peut pas être envoyée.
         </div>
       )}
@@ -146,11 +146,11 @@ export default function TrainerEvalSessionAdminPage({ params }: { params: Promis
                 <div className="font-medium" style={{ color: "#1f2244" }}>
                   {data.trainer.prenom} {data.trainer.nom}
                 </div>
-                <div className="text-xs font-jetbrains mt-0.5" style={{ color: "#9ca3af" }}>
+                <div className="text-xs mt-0.5" style={{ color: "#9ca3af" }}>
                   {data.trainer.email}
                 </div>
               </div>
-              <div className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+              <div className="text-xs" style={{ color: "#727485" }}>
                 <div>Invité : {fmtDateTime(data.trainer.invitedAt)}</div>
                 <div>Relance 1 (J+7) : {fmtDateTime(data.trainer.reminder1At)}</div>
                 <div>Relance 2 (J+14) : {fmtDateTime(data.trainer.reminder2At)}</div>
@@ -182,7 +182,7 @@ export default function TrainerEvalSessionAdminPage({ params }: { params: Promis
                   onClick={() => action("send_reminder")}
                   disabled={acting}
                   className="text-xs px-3 py-1.5 rounded-full border cursor-pointer disabled:opacity-50"
-                  style={{ borderColor: "#1f2244", color: "#1f2244" }}
+                  style={{ borderColor: "#7dcef5", color: "#1f2244" }}
                 >
                   {acting ? "Envoi..." : data.trainer.reminder1At ? "Relancer (J+14)" : "Relancer (J+7)"}
                 </button>
@@ -199,7 +199,7 @@ export default function TrainerEvalSessionAdminPage({ params }: { params: Promis
               </div>
             </div>
           ) : (
-            <div className="p-6 rounded-xl border text-center font-jetbrains text-sm" style={{ borderColor: "#e5e7eb", color: "#9ca3af" }}>
+            <div className="p-6 rounded-xl border text-center text-sm" style={{ borderColor: "#e5e7eb", color: "#9ca3af" }}>
               Le formateur n&apos;a pas encore rempli sa fiche.
             </div>
           )}
@@ -215,7 +215,7 @@ function QuestionAnswerCard({ q, answer }: { q: Question; answer: string }) {
       <div className="pt-3 pb-1 border-b" style={{ borderColor: "#e5e7eb" }}>
         <h3 className="text-base font-bold" style={{ color: "#1f2244" }}>{q.label}</h3>
         {q.description && (
-          <p className="text-xs font-jetbrains mt-1" style={{ color: "#727485" }}>{q.description}</p>
+          <p className="text-xs mt-1" style={{ color: "#727485" }}>{q.description}</p>
         )}
       </div>
     );
@@ -224,7 +224,7 @@ function QuestionAnswerCard({ q, answer }: { q: Question; answer: string }) {
     <div className="p-4 rounded-xl border" style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}>
       <h3 className="font-medium mb-2" style={{ color: "#1f2244" }}>{q.label}</h3>
       {answer ? (
-        <div className="text-sm font-jetbrains p-3 rounded-lg" style={{ backgroundColor: "#fafbff", color: "#1f2244" }}>
+        <div className="text-sm p-3 rounded-lg" style={{ backgroundColor: "#fafbff", color: "#1f2244" }}>
           {q.type === "likert_4" || q.type === "likert_5" ? (
             <span>
               <strong>{answer}</strong>
@@ -240,7 +240,7 @@ function QuestionAnswerCard({ q, answer }: { q: Question; answer: string }) {
           )}
         </div>
       ) : (
-        <p className="text-xs italic font-jetbrains" style={{ color: "#9ca3af" }}>
+        <p className="text-xs italic" style={{ color: "#9ca3af" }}>
           Pas de réponse.
         </p>
       )}

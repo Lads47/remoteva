@@ -233,7 +233,7 @@ export default function TrainersPage() {
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
 
   return (
@@ -243,7 +243,7 @@ export default function TrainersPage() {
           <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
             Formateurs
           </h1>
-          <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+          <p className="text-sm mt-1" style={{ color: "#727485" }}>
             Gère les formateurs qui animent les sessions. Chaque formateur reçoit un lien magique
             personnel pour accéder à son espace.
           </p>
@@ -252,8 +252,8 @@ export default function TrainersPage() {
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               + Nouveau formateur
             </button>
@@ -263,7 +263,7 @@ export default function TrainersPage() {
 
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success"
               ? "bg-green-50 text-green-800"
               : feedback.type === "warning"
@@ -333,15 +333,15 @@ export default function TrainersPage() {
               session encore assignée. L'accès reste aussi accordé via les
               sessions qu'on lui assigne. */}
           <div className="pt-3 border-t" style={{ borderColor: "#e5e7eb" }}>
-            <p className="text-xs font-jetbrains mb-1" style={{ color: "#727485" }}>
+            <p className="text-xs mb-1" style={{ color: "#727485" }}>
               Formations affectées
             </p>
-            <p className="text-xs font-jetbrains mb-3" style={{ color: "#9ca3af" }}>
+            <p className="text-xs mb-3" style={{ color: "#9ca3af" }}>
               Le formateur pourra consulter et éditer la grille d&apos;évaluation et les
               pré-requis de ces formations depuis son espace, indépendamment des sessions.
             </p>
             {formations.length === 0 ? (
-              <p className="text-xs font-jetbrains" style={{ color: "#9ca3af" }}>
+              <p className="text-xs" style={{ color: "#9ca3af" }}>
                 Aucune formation au catalogue.
               </p>
             ) : (
@@ -366,7 +366,7 @@ export default function TrainersPage() {
                         </span>
                         <span className="block text-sm mt-1" style={{ color: "#1f2244" }}>{f.nomLong}</span>
                         {!f.active && (
-                          <span className="text-xs font-jetbrains" style={{ color: "#92400e" }}>archivée</span>
+                          <span className="text-xs" style={{ color: "#92400e" }}>archivée</span>
                         )}
                       </span>
                     </label>
@@ -380,7 +380,7 @@ export default function TrainersPage() {
               d'un audit, et d'ouvrir en un clic le dossier Drive contenant
               CV, certifications, justificatifs d'expérience. */}
           <div className="pt-3 border-t" style={{ borderColor: "#e5e7eb" }}>
-            <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+            <p className="text-xs mb-3" style={{ color: "#727485" }}>
               Qualifications &amp; pièces justificatives <em>(Qualiopi ind. 21)</em>
             </p>
             <div className="grid grid-cols-1 gap-3">
@@ -390,7 +390,7 @@ export default function TrainersPage() {
                   onChange={(e) => setForm({ ...form, qualifications: e.target.value })}
                   placeholder="Diplômes, certifications, expérience pédagogique pertinente. Visible en interne uniquement (pas envoyé au formateur)."
                   rows={3}
-                  className="input font-jetbrains text-xs"
+                  className="input text-xs"
                   style={{ resize: "vertical" }}
                 />
               </Field>
@@ -400,7 +400,7 @@ export default function TrainersPage() {
                   value={form.driveCvFolderId}
                   onChange={(e) => setForm({ ...form, driveCvFolderId: e.target.value })}
                   placeholder="ex : 1aBcDeFgHiJkLmN0Op (l'ID du dossier dans l'URL Drive)"
-                  className="input font-jetbrains text-xs"
+                  className="input text-xs"
                 />
               </Field>
             </div>
@@ -412,7 +412,7 @@ export default function TrainersPage() {
               champ libre permet de tout consigner pour préparer l'audit
               sans avoir à fouiller Drive. À mettre à jour annuellement. */}
           <div className="pt-3 border-t" style={{ borderColor: "#e5e7eb" }}>
-            <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+            <p className="text-xs mb-3" style={{ color: "#727485" }}>
               Actions de maintien &amp; développement des compétences <em>(Qualiopi ind. 22)</em>
             </p>
             <Field label="Actions sur l'année en cours (formations, webinaires, certifs, veille, événements pro)">
@@ -421,7 +421,7 @@ export default function TrainersPage() {
                 onChange={(e) => setForm({ ...form, developpementCompetences: e.target.value })}
                 placeholder={`Ex (2026) :\n- Webinaire vMix Multi-corder (mars 2026)\n- Certification Blackmagic ATEM (avril 2026)\n- Veille : newsletters StreamGeeks + chaîne YouTube vMix officielle\n- 12 prods live livrées (factures dans Drive)\n- SATIS Paris octobre 2026`}
                 rows={5}
-                className="input font-jetbrains text-xs"
+                className="input text-xs"
                 style={{ resize: "vertical" }}
               />
             </Field>
@@ -443,7 +443,7 @@ export default function TrainersPage() {
                 <span className="text-sm font-medium" style={{ color: "#1f2244" }}>
                   Formateur externe (sous-traitant)
                 </span>
-                <p className="text-xs font-jetbrains mt-0.5" style={{ color: "#727485" }}>
+                <p className="text-xs mt-0.5" style={{ color: "#727485" }}>
                   À chaque assignation à une session, un contrat de sous-traitance
                   personnalisé sera généré et joint au mail d&apos;assignation
                   <em> (Qualiopi ind. 27)</em>.
@@ -468,7 +468,7 @@ export default function TrainersPage() {
                     value={form.siret}
                     onChange={(e) => setForm({ ...form, siret: e.target.value })}
                     placeholder="14 chiffres"
-                    className="input font-jetbrains text-xs"
+                    className="input text-xs"
                   />
                 </Field>
                 <Field label="Adresse postale complète">
@@ -486,7 +486,7 @@ export default function TrainersPage() {
                     value={form.numeroDa}
                     onChange={(e) => setForm({ ...form, numeroDa: e.target.value })}
                     placeholder="ex : 75470196847"
-                    className="input font-jetbrains text-xs"
+                    className="input text-xs"
                   />
                 </Field>
                 <Field label="Représentant légal (si différent du formateur)">
@@ -504,10 +504,10 @@ export default function TrainersPage() {
 
           {editingId && magicLink && (
             <div className="p-3 rounded-lg border" style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}>
-              <p className="text-xs font-jetbrains mb-2" style={{ color: "#727485" }}>
+              <p className="text-xs mb-2" style={{ color: "#727485" }}>
                 Lien d&apos;accès personnel :
               </p>
-              <code className="text-xs font-jetbrains break-all" style={{ color: "#1f2244" }}>
+              <code className="text-xs break-all" style={{ color: "#1f2244" }}>
                 {magicLink}
               </code>
             </div>
@@ -519,8 +519,8 @@ export default function TrainersPage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white disabled:opacity-50 cursor-pointer"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium disabled:opacity-50 cursor-pointer"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               {saving ? "Enregistrement..." : editingId ? "Mettre à jour" : "Créer + envoyer le magic-link"}
             </button>
@@ -552,7 +552,7 @@ export default function TrainersPage() {
       )}
 
       {trainers.length === 0 ? (
-        <div className="text-center py-12 border rounded-lg font-jetbrains text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
+        <div className="text-center py-12 border rounded-lg text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
           Aucun formateur. Crée le premier via &laquo; + Nouveau formateur &raquo;.
         </div>
       ) : (
@@ -560,8 +560,8 @@ export default function TrainersPage() {
           {trainers.map((t) => (
             <div
               key={t.id}
-              className="p-4 rounded-lg border flex items-center justify-between gap-4 flex-wrap"
-              style={{ borderColor: "#e5e7eb" }}
+              className="p-4 rounded-xl border flex items-center justify-between gap-4 flex-wrap"
+              style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-3 flex-wrap">
@@ -570,7 +570,7 @@ export default function TrainersPage() {
                   </h3>
                   {t.isExternal && (
                     <span
-                      className="px-2 py-0.5 rounded text-xs font-jetbrains"
+                      className="px-2 py-0.5 rounded text-xs"
                       style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
                       title="Formateur externe (sous-traitant) — un contrat est généré à chaque assignation"
                     >
@@ -578,24 +578,24 @@ export default function TrainersPage() {
                     </span>
                   )}
                   {!t.active && (
-                    <span className="px-2 py-0.5 rounded text-xs font-jetbrains bg-gray-200 text-gray-600">
+                    <span className="px-2 py-0.5 rounded text-xs bg-gray-200 text-gray-600">
                       désactivé
                     </span>
                   )}
                   {t.sessionCount > 0 && (
-                    <span className="px-2 py-0.5 rounded text-xs font-jetbrains" style={{ backgroundColor: "#e0e7ff", color: "#3730a3" }}>
+                    <span className="px-2 py-0.5 rounded text-xs" style={{ backgroundColor: "#e0e7ff", color: "#3730a3" }}>
                       {t.sessionCount} session{t.sessionCount > 1 ? "s" : ""}
                     </span>
                   )}
                 </div>
-                <div className="text-xs mt-1 font-jetbrains" style={{ color: "#727485" }}>
+                <div className="text-xs mt-1" style={{ color: "#727485" }}>
                   {t.email}
                   {t.telephone && ` · ${t.telephone}`}
                 </div>
                 {(t.qualifications || t.driveCvFolderId) && (
                   <div className="text-xs mt-1.5 flex items-center gap-2 flex-wrap">
                     {t.qualifications && (
-                      <span className="font-jetbrains" style={{ color: "#374151" }} title={t.qualifications}>
+                      <span style={{ color: "#374151" }} title={t.qualifications}>
                         {t.qualifications.length > 80 ? `${t.qualifications.slice(0, 80)}…` : t.qualifications}
                       </span>
                     )}
@@ -604,7 +604,7 @@ export default function TrainersPage() {
                         href={`https://drive.google.com/drive/folders/${t.driveCvFolderId}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-jetbrains underline"
+                        className="underline"
                         style={{ color: "#1d4ed8" }}
                         title="Ouvrir le dossier Drive (CV, qualifs, justificatifs) — Qualiopi indicateur 21"
                       >
@@ -618,7 +618,7 @@ export default function TrainersPage() {
                 <Link
                   href={`/admin/formations/trainers/${t.id}`}
                   className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
-                  style={{ borderColor: "#1f2244", color: "#1f2244" }}
+                  style={{ borderColor: "#7dcef5", color: "#1f2244" }}
                   title="Voir l'historique des sessions et contrats"
                 >
                   Détails
@@ -636,7 +636,7 @@ export default function TrainersPage() {
                 <button
                   onClick={() => handleRegenerate(t)}
                   className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
-                  style={{ borderColor: "#1f2244", color: "#1f2244" }}
+                  style={{ borderColor: "#7dcef5", color: "#1f2244" }}
                 >
                   Régénérer
                 </button>

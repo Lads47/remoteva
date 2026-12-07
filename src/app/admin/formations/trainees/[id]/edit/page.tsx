@@ -109,12 +109,12 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
   if (error || !trainee) {
     return (
       <div className="text-center py-12">
-        <p className="font-jetbrains text-sm" style={{ color: "#727485" }}>{error || "Stagiaire introuvable"}</p>
+        <p className="text-sm" style={{ color: "#727485" }}>{error || "Stagiaire introuvable"}</p>
         <Link href="/admin/formations/sessions" className="mt-4 inline-block underline text-sm" style={{ color: "#1f2244" }}>
           ← Retour
         </Link>
@@ -128,14 +128,14 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
         <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
           Modifier · {trainee.prenom} {trainee.nom}
         </h1>
-        <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+        <p className="text-sm mt-1" style={{ color: "#727485" }}>
           {trainee.formation.nomLong} · session {trainee.session.code}
         </p>
       </div>
 
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -143,7 +143,7 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-800 text-sm font-jetbrains">{error}</div>
+        <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-800 text-sm">{error}</div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -183,7 +183,7 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
                   type="text"
                   value={trainee.siret}
                   onChange={(e) => update("siret", e.target.value)}
-                  className="input font-jetbrains"
+                  className="input"
                 />
               </Field>
               <Field label="Adresse du siège" full>
@@ -229,7 +229,7 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
                   type="text"
                   value={trainee.kairosId}
                   onChange={(e) => update("kairosId", e.target.value)}
-                  className="input font-jetbrains"
+                  className="input"
                 />
               </Field>
             </div>
@@ -276,7 +276,7 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
             />
             <span style={{ color: "#1f2244" }}>
               Marquer comme stagiaire de test
-              <span className="block text-xs font-jetbrains mt-0.5" style={{ color: "#727485" }}>
+              <span className="block text-xs mt-0.5" style={{ color: "#727485" }}>
                 Le parcours reste pleinement fonctionnel (devis, documents…), mais ce stagiaire
                 est exclu des statistiques Qualiopi, du BPF, du dashboard et des relances automatiques.
               </span>
@@ -295,8 +295,8 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-            style={{ backgroundColor: "#1f2244" }}
+            className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+            style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
           >
             {saving ? "Enregistrement..." : "Enregistrer les modifications"}
           </button>
@@ -357,7 +357,7 @@ function Field({
       </label>
       {children}
       {hint && (
-        <p className="text-xs mt-1 font-jetbrains" style={{ color: "#9ca3af" }}>{hint}</p>
+        <p className="text-xs mt-1" style={{ color: "#9ca3af" }}>{hint}</p>
       )}
     </div>
   );

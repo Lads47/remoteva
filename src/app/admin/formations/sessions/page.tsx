@@ -429,7 +429,7 @@ function SessionsPageInner() {
     : "";
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
 
   return (
@@ -442,14 +442,14 @@ function SessionsPageInner() {
               : "Sessions de formation"}
           </h1>
           {!filterFormation && (
-            <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+            <p className="text-sm mt-1" style={{ color: "#727485" }}>
               Toutes les sessions, toutes formations confondues
             </p>
           )}
           {filterFormationId && (
             <Link
               href="/admin/formations/sessions"
-              className="text-xs mt-1 inline-block underline font-jetbrains"
+              className="text-xs mt-1 inline-block underline"
               style={{ color: "#727485" }}
             >
               ← Voir toutes les sessions
@@ -463,8 +463,8 @@ function SessionsPageInner() {
                 setForm(emptyForm(filterFormationId || formations[0]?.id || ""));
                 setShowForm(true);
               }}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               + Nouvelle session
             </button>
@@ -474,7 +474,7 @@ function SessionsPageInner() {
 
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -483,7 +483,7 @@ function SessionsPageInner() {
       )}
 
       {formations.length === 0 && (
-        <div className="mb-6 p-4 rounded-lg bg-yellow-50 text-yellow-800 text-sm font-jetbrains">
+        <div className="mb-6 p-4 rounded-lg bg-yellow-50 text-yellow-800 text-sm">
           Aucune formation dans le catalogue.{" "}
           <Link href="/admin/formations/catalogue" className="underline">
             Crée une formation
@@ -541,7 +541,7 @@ function SessionsPageInner() {
                 className="input"
               />
               {!editingId && !form.code && suggestedCode && (
-                <p className="text-xs mt-1 font-jetbrains" style={{ color: "#727485" }}>
+                <p className="text-xs mt-1" style={{ color: "#727485" }}>
                   Sera généré : <code>{suggestedCode}</code>
                   {" (suffixe -2, -3... si déjà pris)"}
                 </p>
@@ -636,7 +636,7 @@ function SessionsPageInner() {
                     placeholder="ex : 1250.00"
                     className="input"
                   />
-                  <p className="text-xs mt-1.5 font-jetbrains" style={{ color: "#92400e" }}>
+                  <p className="text-xs mt-1.5" style={{ color: "#92400e" }}>
                     📎 Formateur externe : le contrat de sous-traitance sera envoyé
                     automatiquement quand la formation atteint son seuil d&apos;inscrits
                     (réglable dans le catalogue), ou manuellement via le bouton dédié.
@@ -679,8 +679,8 @@ function SessionsPageInner() {
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white disabled:opacity-50"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium disabled:opacity-50"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               {saving ? "Enregistrement..." : editingId ? "Mettre à jour" : "Créer"}
             </button>
@@ -852,7 +852,7 @@ function Field({
 
 export default function SessionsPage() {
   return (
-    <Suspense fallback={<div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
+    <Suspense fallback={<div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>}>
       <SessionsPageInner />
     </Suspense>
   );

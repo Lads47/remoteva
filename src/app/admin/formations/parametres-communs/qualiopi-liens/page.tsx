@@ -48,7 +48,7 @@ export default function QualiopiLiensPage() {
   }
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
 
   return (
@@ -56,7 +56,7 @@ export default function QualiopiLiensPage() {
       <h2 className="text-xl font-semibold mb-2" style={{ color: "#1f2244" }}>
         Documents Qualiopi externes
       </h2>
-      <p className="text-sm font-jetbrains mb-6" style={{ color: "#727485" }}>
+      <p className="text-sm mb-6" style={{ color: "#727485" }}>
         Lie ici les documents Drive que tu maintiens en dehors d&apos;EVA Remote.
         Ils seront affichés en lecture seule sur le tableau de bord pour faciliter
         leur consultation pendant un audit.
@@ -67,7 +67,7 @@ export default function QualiopiLiensPage() {
           <label className="block text-sm font-semibold mb-1" style={{ color: "#1f2244" }}>
             📊 Sheet de veille
           </label>
-          <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+          <p className="text-xs mb-3" style={{ color: "#727485" }}>
             Couvre les indicateurs <strong>25</strong> (veille socio-économique du métier),
             <strong> 26</strong> (veille légale et réglementaire) et <strong>27</strong> (veille
             pédagogique et technologique). Tu peux tout mettre dans un seul Sheet avec un
@@ -78,7 +78,7 @@ export default function QualiopiLiensPage() {
             value={veille}
             onChange={(e) => setVeille(e.target.value)}
             placeholder="https://docs.google.com/spreadsheets/d/.../edit"
-            className="w-full px-3 py-2 rounded-lg border font-jetbrains text-xs"
+            className="w-full px-3 py-2 rounded-lg border text-xs"
             style={{ borderColor: "#d1d5db" }}
           />
         </div>
@@ -87,7 +87,7 @@ export default function QualiopiLiensPage() {
           <label className="block text-sm font-semibold mb-1" style={{ color: "#1f2244" }}>
             ♿ Document partenaires handicap (PSH)
           </label>
-          <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+          <p className="text-xs mb-3" style={{ color: "#727485" }}>
             Couvre l&apos;indicateur <strong>28</strong> (mobilisation des acteurs socio-économiques),
             adapté au périmètre d&apos;activité de LADS : la dimension <em>handicap</em> est ce qui
             a été demandé à l&apos;audit initial. Liste des partenaires PSH (Cap Emploi, AGEFIPH,
@@ -99,14 +99,14 @@ export default function QualiopiLiensPage() {
             value={partenaires}
             onChange={(e) => setPartenaires(e.target.value)}
             placeholder="https://docs.google.com/document/d/.../edit"
-            className="w-full px-3 py-2 rounded-lg border font-jetbrains text-xs"
+            className="w-full px-3 py-2 rounded-lg border text-xs"
             style={{ borderColor: "#d1d5db" }}
           />
         </div>
 
         {feedback && (
           <div
-            className={`p-3 rounded-lg text-sm font-jetbrains ${
+            className={`p-3 rounded-lg text-sm ${
               feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
             }`}
           >
@@ -117,8 +117,8 @@ export default function QualiopiLiensPage() {
         <button
           type="submit"
           disabled={saving}
-          className="px-4 py-2 rounded-full text-sm font-medium text-white disabled:opacity-50 cursor-pointer"
-          style={{ backgroundColor: "#1f2244" }}
+          className="px-4 py-2 rounded-full text-sm font-medium disabled:opacity-50 cursor-pointer"
+          style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
         >
           {saving ? "Enregistrement…" : "Enregistrer"}
         </button>

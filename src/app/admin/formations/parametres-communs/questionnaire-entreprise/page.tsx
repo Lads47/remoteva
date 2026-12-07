@@ -76,7 +76,7 @@ export default function SponsorEvalConfigPage() {
     setTimeout(() => setFeedback(null), 4000);
   }
 
-  if (loading) return <div className="py-12 text-center font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+  if (loading) return <div className="py-12 text-center text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   if (!data) return <div className="py-12 text-center text-red-800">{error || "Erreur"}</div>;
 
   return (
@@ -85,7 +85,7 @@ export default function SponsorEvalConfigPage() {
         <h2 className="text-xl font-semibold" style={{ color: "#1f2244" }}>
           Questionnaire de satisfaction entreprise
         </h2>
-        <p className="text-sm font-jetbrains mt-1" style={{ color: "#727485" }}>
+        <p className="text-sm mt-1" style={{ color: "#727485" }}>
           Envoyé automatiquement au <strong>référent de l&apos;entreprise</strong> qui a inscrit ses salariés,
           <strong> en même temps que l&apos;évaluation à froid</strong> des stagiaires, avec relances à J+7 et J+14.
           Couvre le recueil des appréciations des parties prenantes (Qualiopi indicateur 2).
@@ -94,13 +94,13 @@ export default function SponsorEvalConfigPage() {
       </div>
 
       {feedback && (
-        <div className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
+        <div className={`mb-4 p-3 rounded-lg text-sm ${feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
           {feedback.msg}
         </div>
       )}
 
       {error && (
-        <div className="mb-4 p-3 rounded-lg text-sm font-jetbrains bg-red-50 text-red-800 whitespace-pre-wrap">
+        <div className="mb-4 p-3 rounded-lg text-sm bg-red-50 text-red-800 whitespace-pre-wrap">
           {error}
         </div>
       )}
@@ -121,8 +121,8 @@ export default function SponsorEvalConfigPage() {
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="px-6 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-          style={{ backgroundColor: "#1f2244" }}
+          className="px-6 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+          style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
         >
           {saving ? "Enregistrement..." : "Enregistrer"}
         </button>

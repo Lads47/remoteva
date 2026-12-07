@@ -72,11 +72,11 @@ export default function SatisfactionAdminPage({ params }: { params: Promise<{ id
     }
   }
 
-  if (loading) return <div className="py-12 text-center font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+  if (loading) return <div className="py-12 text-center text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   if (error || !data)
     return (
       <div className="py-12 text-center">
-        <p className="font-jetbrains text-sm" style={{ color: "#991b1b" }}>{error || "Erreur"}</p>
+        <p className="text-sm" style={{ color: "#991b1b" }}>{error || "Erreur"}</p>
       </div>
     );
 
@@ -85,7 +85,7 @@ export default function SatisfactionAdminPage({ params }: { params: Promise<{ id
       <h1 className="text-3xl font-bold mb-1" style={{ color: "#1f2244" }}>
         Synthèse — Évaluation à chaud
       </h1>
-      <p className="text-sm font-jetbrains mb-6" style={{ color: "#727485" }}>
+      <p className="text-sm mb-6" style={{ color: "#727485" }}>
         {data.formation.nomLong} · Session {data.session.code} (du {fmtDateFr(data.session.dateDebut)} au {fmtDateFr(data.session.dateFin)})
       </p>
 
@@ -111,7 +111,7 @@ export default function SatisfactionAdminPage({ params }: { params: Promise<{ id
               .then((blob) => window.open(URL.createObjectURL(blob), "_blank"));
           }}
           className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
-          style={{ borderColor: "#1f2244", color: "#1f2244" }}
+          style={{ borderColor: "#7dcef5", color: "#1f2244" }}
         >
           📄 Aperçu PDF
         </a>
@@ -125,7 +125,7 @@ export default function SatisfactionAdminPage({ params }: { params: Promise<{ id
         </button>
         {feedback && (
           <div
-            className={`text-xs font-jetbrains px-3 py-1.5 rounded-full ${
+            className={`text-xs px-3 py-1.5 rounded-full ${
               feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
             }`}
           >
@@ -151,7 +151,7 @@ export default function SatisfactionAdminPage({ params }: { params: Promise<{ id
 function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div className="p-4 rounded-xl border" style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}>
-      <div className="text-xs font-jetbrains" style={{ color: "#727485" }}>{label}</div>
+      <div className="text-xs" style={{ color: "#727485" }}>{label}</div>
       <div className="text-2xl font-bold mt-1" style={{ color: color || "#1f2244" }}>{value}</div>
     </div>
   );
@@ -164,7 +164,7 @@ function QuestionStatCard({ stat }: { stat: Stat }) {
       <div className="pt-3 pb-1 border-b" style={{ borderColor: "#e5e7eb" }}>
         <h3 className="text-base font-bold" style={{ color: "#1f2244" }}>{q.label}</h3>
         {q.description && (
-          <p className="text-xs font-jetbrains mt-1" style={{ color: "#727485" }}>{q.description}</p>
+          <p className="text-xs mt-1" style={{ color: "#727485" }}>{q.description}</p>
         )}
       </div>
     );
@@ -176,7 +176,7 @@ function QuestionStatCard({ stat }: { stat: Stat }) {
       {q.type === "scale_nps" && stat.npsScore !== undefined && (
         <div className="mb-2 p-3 rounded bg-amber-50 flex items-center gap-3">
           <div className="text-3xl font-bold" style={{ color: "#92400e" }}>{stat.npsScore}</div>
-          <div className="text-xs font-jetbrains" style={{ color: "#92400e" }}>
+          <div className="text-xs" style={{ color: "#92400e" }}>
             Score NPS<br />
             {stat.npsPromoters} promoteurs · {stat.npsPassives} passifs · {stat.npsDetractors} détracteurs
           </div>
@@ -184,7 +184,7 @@ function QuestionStatCard({ stat }: { stat: Stat }) {
       )}
 
       {stat.average !== undefined && (
-        <p className="text-xs font-jetbrains mb-2" style={{ color: "#727485" }}>
+        <p className="text-xs tabular-nums mb-2" style={{ color: "#727485" }}>
           Moyenne : <strong>{stat.average.toFixed(2)}</strong>{q.type === "scale_nps" ? "/10" : "/5"}
         </p>
       )}
@@ -196,11 +196,11 @@ function QuestionStatCard({ stat }: { stat: Stat }) {
             const pct = total > 0 ? count / total : 0;
             return (
               <div key={label} className="flex items-center gap-2 text-xs">
-                <span className="font-jetbrains w-8" style={{ color: "#1f2244" }}>{label}</span>
+                <span className="tabular-nums w-8" style={{ color: "#1f2244" }}>{label}</span>
                 <div className="flex-1 h-3 rounded bg-gray-100 overflow-hidden">
                   <div className="h-full" style={{ width: `${pct * 100}%`, backgroundColor: "#7dcef5" }} />
                 </div>
-                <span className="font-jetbrains text-xs" style={{ color: "#727485" }}>
+                <span className="tabular-nums text-xs" style={{ color: "#727485" }}>
                   {count} ({Math.round(pct * 100)}%)
                 </span>
               </div>
@@ -212,7 +212,7 @@ function QuestionStatCard({ stat }: { stat: Stat }) {
       {stat.textResponses && stat.textResponses.length > 0 && (
         <ul className="space-y-1.5 mt-2">
           {stat.textResponses.map((t, i) => (
-            <li key={i} className="text-sm p-2 rounded font-jetbrains" style={{ backgroundColor: "#fafbff", color: "#1f2244" }}>
+            <li key={i} className="text-sm p-2 rounded" style={{ backgroundColor: "#fafbff", color: "#1f2244" }}>
               « {t} »
             </li>
           ))}
@@ -220,7 +220,7 @@ function QuestionStatCard({ stat }: { stat: Stat }) {
       )}
 
       {stat.textResponses && stat.textResponses.length === 0 && !stat.distribution && (
-        <p className="text-xs font-jetbrains italic" style={{ color: "#9ca3af" }}>
+        <p className="text-xs italic" style={{ color: "#9ca3af" }}>
           Aucune réponse.
         </p>
       )}
@@ -276,7 +276,7 @@ function SendBlock({ sessionId }: { sessionId: string }) {
       <h2 className="text-sm font-semibold uppercase tracking-wide mb-2" style={{ color: "#1f2244" }}>
         Lancer le questionnaire
       </h2>
-      <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+      <p className="text-xs mb-3" style={{ color: "#727485" }}>
         Questionnaire <strong>anonyme</strong>. Deux moyens de diffusion : <strong>envoyer par mail</strong> à tous les stagiaires (lien commun), ou utiliser le <strong>QR code</strong> en présentiel.
         Les réponses ne sont pas associées à l&apos;identité du stagiaire.
       </p>
@@ -287,21 +287,21 @@ function SendBlock({ sessionId }: { sessionId: string }) {
             <button
               onClick={sendMail}
               disabled={sending}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               {sending ? "Envoi..." : "Envoyer par mail"}
             </button>
           </div>
-          {error && <div className="p-2.5 rounded text-xs font-jetbrains bg-red-50 text-red-800 mb-2">{error}</div>}
+          {error && <div className="p-2.5 rounded text-xs bg-red-50 text-red-800 mb-2">{error}</div>}
           {result && (
             <div>
-              <div className="p-2.5 rounded text-xs font-jetbrains bg-green-50 text-green-800 mb-2">
+              <div className="p-2.5 rounded text-xs bg-green-50 text-green-800 mb-2">
                 ✓ {result.mailsSent}/{result.total} mail(s) envoyé(s)
               </div>
               <ul className="space-y-1 text-xs max-h-40 overflow-y-auto">
                 {result.results.map((i) => (
-                  <li key={i.traineeId} className="font-jetbrains" style={{ color: i.ok ? "#166534" : "#991b1b" }}>
+                  <li key={i.traineeId} style={{ color: i.ok ? "#166534" : "#991b1b" }}>
                     {i.ok ? "✓" : "✗"} {i.traineeName}
                     {!i.ok && i.error && <span style={{ color: "#991b1b" }}> · {i.error}</span>}
                   </li>
@@ -315,7 +315,7 @@ function SendBlock({ sessionId }: { sessionId: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={qrUrl} alt="QR code" width={180} height={180} style={{ border: "1px solid #e5e7eb", borderRadius: 8 }} />
           <div className="flex gap-1 items-center w-full">
-            <code className="flex-1 text-[10px] font-jetbrains px-2 py-1 rounded border break-all" style={{ borderColor: "#e5e7eb", color: "#1f2244", backgroundColor: "#f9fafb" }}>
+            <code className="flex-1 text-[10px] px-2 py-1 rounded border break-all" style={{ borderColor: "#e5e7eb", color: "#1f2244", backgroundColor: "#f9fafb" }}>
               {surveyUrl}
             </code>
             <button

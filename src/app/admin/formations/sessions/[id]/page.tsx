@@ -162,12 +162,12 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
   }, [id]);
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
   if (error || !session) {
     return (
       <div className="text-center py-12">
-        <p className="font-jetbrains text-sm" style={{ color: "#727485" }}>{error || "Session introuvable"}</p>
+        <p className="text-sm" style={{ color: "#727485" }}>{error || "Session introuvable"}</p>
         <Link href="/admin/formations/sessions" className="mt-4 inline-block underline text-sm" style={{ color: "#1f2244" }}>
           ← Retour aux sessions
         </Link>
@@ -189,7 +189,7 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
         <h1 className="text-3xl font-bold mt-1" style={{ color: "#1f2244" }}>
           {session.formationNomLong}
         </h1>
-        <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+        <p className="text-sm mt-1" style={{ color: "#727485" }}>
           Du {fmtDate(session.dateDebut)} au {fmtDate(session.dateFin)}
           {session.lieu && ` · ${session.lieu}`}
           {session.horaires && ` · ${session.horaires}`}
@@ -198,7 +198,7 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
 
       {feedback && (
         <div
-          className={`mb-4 p-3 rounded-lg text-sm font-jetbrains ${
+          className={`mb-4 p-3 rounded-lg text-sm ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -211,11 +211,11 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
         <h2 className="text-sm font-semibold uppercase tracking-wide mb-2" style={{ color: "#1f2244" }}>
           Lien public d&apos;inscription
         </h2>
-        <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+        <p className="text-xs mb-3" style={{ color: "#727485" }}>
           Toutes les sessions ouvertes de cette formation sont accessibles via cette page :
         </p>
         <div className="flex gap-2 items-center flex-wrap">
-          <code className="flex-1 min-w-0 px-3 py-2 rounded bg-white border text-xs font-jetbrains overflow-x-auto" style={{ borderColor: "#e5e7eb", color: "#1f2244" }}>
+          <code className="flex-1 min-w-0 px-3 py-2 rounded bg-white border text-xs overflow-x-auto" style={{ borderColor: "#e5e7eb", color: "#1f2244" }}>
             {inscriptionUrl}
           </code>
           <button
@@ -233,13 +233,13 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
             target="_blank"
             rel="noreferrer"
             className="text-xs px-3 py-2 rounded-full border cursor-pointer"
-            style={{ borderColor: "#1f2244", color: "#1f2244" }}
+            style={{ borderColor: "#7dcef5", color: "#1f2244" }}
           >
             Ouvrir
           </a>
         </div>
         {session.status !== "open" && (
-          <p className="mt-3 text-xs font-jetbrains" style={{ color: "#92400e" }}>
+          <p className="mt-3 text-xs" style={{ color: "#92400e" }}>
             ⚠ Statut actuel : <strong>{session.status}</strong>. Passe la session en <strong>« Ouverte aux inscriptions »</strong> pour qu&apos;elle apparaisse au public.
           </p>
         )}
@@ -250,13 +250,13 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
         <h2 className="text-sm font-semibold uppercase tracking-wide mb-2" style={{ color: "#1f2244" }}>
           Dossier Google Drive
         </h2>
-        <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+        <p className="text-xs mb-3" style={{ color: "#727485" }}>
           Arborescence : 01_INSCRIPTIONS_CONVENTIONS · 02_SUIVI_ET_INCIDENTS · 03_EVALUATIONS · 04_ATTESTATIONS_BILAN · 05_PROGRAMME_SUPPORTS
         </p>
         <div className="flex gap-2 items-center flex-wrap">
           {session.driveFolderId ? (
             <>
-              <span className="text-xs font-jetbrains px-2 py-1 rounded bg-green-50 text-green-800">
+              <span className="text-xs px-2 py-1 rounded bg-green-50 text-green-800">
                 ✓ Dossier provisionné
               </span>
               <a
@@ -264,29 +264,29 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
                 target="_blank"
                 rel="noreferrer"
                 className="text-xs px-3 py-2 rounded-full border cursor-pointer"
-                style={{ borderColor: "#1f2244", color: "#1f2244" }}
+                style={{ borderColor: "#7dcef5", color: "#1f2244" }}
               >
                 Ouvrir dans Drive ↗
               </a>
               <button
                 onClick={provisionDrive}
                 disabled={provisioning}
-                className="text-xs px-3 py-2 rounded-full cursor-pointer disabled:opacity-50"
-                style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
+                className="text-xs px-3 py-2 rounded-full border cursor-pointer disabled:opacity-50"
+                style={{ borderColor: "#7dcef5", color: "#1f2244" }}
               >
                 {provisioning ? "..." : "Réparer arborescence"}
               </button>
             </>
           ) : (
             <>
-              <span className="text-xs font-jetbrains px-2 py-1 rounded bg-amber-50 text-amber-800">
+              <span className="text-xs px-2 py-1 rounded bg-amber-50 text-amber-800">
                 ⚠ Pas encore créé
               </span>
               <button
                 onClick={provisionDrive}
                 disabled={provisioning}
                 className="text-xs px-3 py-2 rounded-full cursor-pointer disabled:opacity-50"
-                style={{ backgroundColor: "#1f2244", color: "white" }}
+                style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
               >
                 {provisioning ? "Création..." : "Créer dossier + arborescence"}
               </button>
@@ -301,13 +301,13 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
           <h2 className="text-xl font-semibold" style={{ color: "#1f2244" }}>
             Stagiaires inscrits
           </h2>
-          <span className="text-sm font-jetbrains" style={{ color: "#727485" }}>
+          <span className="text-sm" style={{ color: "#727485" }}>
             {trainees.length} / {session.capacite}
           </span>
         </div>
 
         {trainees.length === 0 ? (
-          <div className="text-center py-12 border rounded-lg font-jetbrains text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
+          <div className="text-center py-12 border rounded-lg text-sm" style={{ borderColor: "#e5e7eb", color: "#727485" }}>
             Aucun stagiaire inscrit pour cette session.
           </div>
         ) : (
@@ -334,12 +334,12 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
                       >
                         {t.prenom} {t.nom}
                       </Link>
-                      <div className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+                      <div className="text-xs" style={{ color: "#727485" }}>
                         {t.email}
                         {t.telephone && ` · ${t.telephone}`}
                       </div>
                     </td>
-                    <td className="px-3 py-3 font-jetbrains text-xs" style={{ color: "#727485" }}>
+                    <td className="px-3 py-3 text-xs" style={{ color: "#727485" }}>
                       {t.inscriptionType === "entreprise" ? (
                         <>
                           Entreprise
@@ -350,7 +350,7 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
                       )}
                       {t.psh && <div className="mt-0.5 text-orange-700">PSH</div>}
                     </td>
-                    <td className="px-3 py-3 font-jetbrains text-xs" style={{ color: "#727485" }}>
+                    <td className="px-3 py-3 text-xs" style={{ color: "#727485" }}>
                       {t.modeFinancement || "—"}
                       {t.opcoDetecte && t.opcoDetecte !== "GENERIQUE" && (
                         <div className="mt-0.5">OPCO : {t.opcoDetecte}</div>
@@ -369,14 +369,14 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
                         }}
                       />
                     </td>
-                    <td className="px-3 py-3 font-jetbrains text-xs" style={{ color: "#9ca3af" }}>
+                    <td className="px-3 py-3 text-xs" style={{ color: "#9ca3af" }}>
                       {fmtDateTime(t.createdAt)}
                     </td>
                     <td className="px-3 py-3 text-right">
                       <Link
                         href={`/admin/formations/trainees/${t.id}`}
                         className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
-                        style={{ borderColor: "#1f2244", color: "#1f2244" }}
+                        style={{ borderColor: "#7dcef5", color: "#1f2244" }}
                       >
                         Voir
                       </Link>
@@ -406,7 +406,7 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
           >
             <div className="text-2xl">📝</div>
             <div className="text-sm font-semibold" style={{ color: "#1f2244" }}>Éval à chaud</div>
-            <div className="text-xs font-jetbrains flex-1" style={{ color: "#727485" }}>
+            <div className="text-xs flex-1" style={{ color: "#727485" }}>
               Satisfaction stagiaires fin de session (anonyme).
             </div>
             <span className="text-xs font-medium self-start" style={{ color: "#1f2244" }}>
@@ -418,20 +418,20 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
           <div className="p-4 rounded-xl border flex flex-col gap-2" style={{ borderColor: "#e5e7eb", backgroundColor: "#fafbff" }}>
             <div className="text-2xl">🎓</div>
             <div className="text-sm font-semibold" style={{ color: "#1f2244" }}>Documents fin de formation</div>
-            <div className="text-xs font-jetbrains flex-1" style={{ color: "#727485" }}>
+            <div className="text-xs flex-1" style={{ color: "#727485" }}>
               Certificat + attestation aux stagiaires « Terminé ».
             </div>
             <button
               onClick={batchEndOfTrainingDocs}
               disabled={endOfTrainingBatching}
               className="text-xs px-3 py-1.5 rounded-full cursor-pointer disabled:opacity-50 self-start"
-              style={{ backgroundColor: "#1f2244", color: "white" }}
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
               title="Génère + envoie pour tous les stagiaires en statut Terminé"
             >
               {endOfTrainingBatching ? "Envoi..." : "Envoyer en lot →"}
             </button>
             {endOfTrainingFeedback && (
-              <div className={`text-[10px] font-jetbrains px-2 py-1 rounded ${endOfTrainingFeedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
+              <div className={`text-[10px] px-2 py-1 rounded ${endOfTrainingFeedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
                 {endOfTrainingFeedback.msg}
               </div>
             )}
@@ -446,7 +446,7 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
           >
             <div className="text-2xl">🎓</div>
             <div className="text-sm font-semibold" style={{ color: "#1f2244" }}>Fiche formateur</div>
-            <div className="text-xs font-jetbrains flex-1" style={{ color: "#727485" }}>
+            <div className="text-xs flex-1" style={{ color: "#727485" }}>
               Bilan formateur J+1 après fin de session.
             </div>
             <span className="text-xs font-medium self-start" style={{ color: "#1f2244" }}>
@@ -463,7 +463,7 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
           >
             <div className="text-2xl">🌬</div>
             <div className="text-sm font-semibold" style={{ color: "#1f2244" }}>Éval à froid</div>
-            <div className="text-xs font-jetbrains flex-1" style={{ color: "#727485" }}>
+            <div className="text-xs flex-1" style={{ color: "#727485" }}>
               Impact en poste 3 mois après. Auto + relances.
             </div>
             <span className="text-xs font-medium self-start" style={{ color: "#1f2244" }}>
@@ -480,7 +480,7 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
           >
             <div className="text-2xl">🏢</div>
             <div className="text-sm font-semibold" style={{ color: "#1f2244" }}>Satisfaction entreprise</div>
-            <div className="text-xs font-jetbrains flex-1" style={{ color: "#727485" }}>
+            <div className="text-xs flex-1" style={{ color: "#727485" }}>
               Avis du commanditaire. Auto (avec l&apos;éval à froid) + relances.
             </div>
             <span className="text-xs font-medium self-start" style={{ color: "#1f2244" }}>

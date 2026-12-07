@@ -65,11 +65,11 @@ export default function SponsorEvalSynthesisPage({ params }: { params: Promise<{
     return () => ac.abort();
   }, [id]);
 
-  if (loading) return <div className="py-12 text-center font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+  if (loading) return <div className="py-12 text-center text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   if (error || !data) {
     return (
       <div className="py-12 text-center">
-        <p className="font-jetbrains text-sm" style={{ color: "#991b1b" }}>{error || "Erreur"}</p>
+        <p className="text-sm" style={{ color: "#991b1b" }}>{error || "Erreur"}</p>
       </div>
     );
   }
@@ -79,7 +79,7 @@ export default function SponsorEvalSynthesisPage({ params }: { params: Promise<{
       <h1 className="text-3xl font-bold mb-1" style={{ color: "#1f2244" }}>
         Synthèse — Satisfaction entreprise
       </h1>
-      <p className="text-sm font-jetbrains mb-6" style={{ color: "#727485" }}>
+      <p className="text-sm mb-6" style={{ color: "#727485" }}>
         {data.formation.nomLong} · Session {data.session.code} (du {fmtDateFr(data.session.dateDebut)} au {fmtDateFr(data.session.dateFin)})
       </p>
 
@@ -92,7 +92,7 @@ export default function SponsorEvalSynthesisPage({ params }: { params: Promise<{
       </div>
 
       {data.totals.invited === 0 && (
-        <div className="mb-6 p-4 rounded-xl text-sm font-jetbrains" style={{ backgroundColor: "#fffbeb", color: "#92400e" }}>
+        <div className="mb-6 p-4 rounded-xl text-sm" style={{ backgroundColor: "#fffbeb", color: "#92400e" }}>
           Aucune enquête entreprise pour cette session. Elle part automatiquement, en même temps que l&apos;éval à froid,
           pour chaque inscription <strong>entreprise</strong> dont l&apos;<strong>e-mail du référent</strong> est renseigné.
         </div>
@@ -115,26 +115,26 @@ export default function SponsorEvalSynthesisPage({ params }: { params: Promise<{
         <table className="w-full text-sm">
           <thead>
             <tr style={{ backgroundColor: "#fafbff" }}>
-              <th className="text-left px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>Entreprise</th>
-              <th className="text-left px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>Contact</th>
-              <th className="text-left px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>Invitée</th>
-              <th className="text-left px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>Relance 1</th>
-              <th className="text-left px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>Relance 2</th>
-              <th className="text-left px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>Répondu</th>
+              <th className="text-left px-3 py-2 text-xs" style={{ color: "#727485" }}>Entreprise</th>
+              <th className="text-left px-3 py-2 text-xs" style={{ color: "#727485" }}>Contact</th>
+              <th className="text-left px-3 py-2 text-xs" style={{ color: "#727485" }}>Invitée</th>
+              <th className="text-left px-3 py-2 text-xs" style={{ color: "#727485" }}>Relance 1</th>
+              <th className="text-left px-3 py-2 text-xs" style={{ color: "#727485" }}>Relance 2</th>
+              <th className="text-left px-3 py-2 text-xs" style={{ color: "#727485" }}>Répondu</th>
             </tr>
           </thead>
           <tbody>
             {data.perContact.length === 0 ? (
-              <tr><td colSpan={6} className="px-3 py-4 text-center font-jetbrains text-xs" style={{ color: "#9ca3af" }}>Aucune entreprise invitée.</td></tr>
+              <tr><td colSpan={6} className="px-3 py-4 text-center text-xs" style={{ color: "#9ca3af" }}>Aucune entreprise invitée.</td></tr>
             ) : (
               data.perContact.map((c) => (
                 <tr key={c.email} className="border-t" style={{ borderColor: "#f0f0f5" }}>
                   <td className="px-3 py-2" style={{ color: "#1f2244" }}>{c.companyName || "—"}</td>
-                  <td className="px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>{c.contactName || c.email}</td>
-                  <td className="px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>{fmtDateTime(c.invitedAt)}</td>
-                  <td className="px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>{fmtDateTime(c.reminder1At)}</td>
-                  <td className="px-3 py-2 font-jetbrains text-xs" style={{ color: "#727485" }}>{fmtDateTime(c.reminder2At)}</td>
-                  <td className="px-3 py-2 font-jetbrains text-xs">
+                  <td className="px-3 py-2 text-xs" style={{ color: "#727485" }}>{c.contactName || c.email}</td>
+                  <td className="px-3 py-2 text-xs" style={{ color: "#727485" }}>{fmtDateTime(c.invitedAt)}</td>
+                  <td className="px-3 py-2 text-xs" style={{ color: "#727485" }}>{fmtDateTime(c.reminder1At)}</td>
+                  <td className="px-3 py-2 text-xs" style={{ color: "#727485" }}>{fmtDateTime(c.reminder2At)}</td>
+                  <td className="px-3 py-2 text-xs">
                     {c.submittedAt ? (
                       <span style={{ color: "#166534" }}>✓ {fmtDateTime(c.submittedAt)}</span>
                     ) : (
@@ -155,7 +155,7 @@ function StatCard({ label, value, color }: { label: string; value: string; color
   return (
     <div className="p-4 rounded-xl border" style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}>
       <div className="text-2xl font-bold" style={{ color: color || "#1f2244" }}>{value}</div>
-      <div className="text-xs font-jetbrains mt-1" style={{ color: "#727485" }}>{label}</div>
+      <div className="text-xs mt-1" style={{ color: "#727485" }}>{label}</div>
     </div>
   );
 }
@@ -174,7 +174,7 @@ function QuestionStat({ stat }: { stat: Stat }) {
       <p className="text-sm font-medium mb-3" style={{ color: "#1f2244" }}>{q.label}</p>
 
       {typeof stat.average === "number" && (
-        <p className="text-sm font-jetbrains mb-2" style={{ color: "#1f2244" }}>
+        <p className="text-sm tabular-nums mb-2" style={{ color: "#1f2244" }}>
           Moyenne : <strong>{stat.average.toFixed(2)}</strong>
           {q.type === "likert_5" ? " / 5" : q.type === "scale_nps" ? " / 10" : ""}
           {typeof stat.npsScore === "number" && (
@@ -187,7 +187,7 @@ function QuestionStat({ stat }: { stat: Stat }) {
       {stat.distribution && (q.type === "yes_no" || q.type === "single_choice") && (
         <ul className="space-y-1">
           {Object.entries(stat.distribution).map(([opt, n]) => (
-            <li key={opt} className="flex justify-between text-sm font-jetbrains" style={{ color: "#727485" }}>
+            <li key={opt} className="flex justify-between text-sm" style={{ color: "#727485" }}>
               <span>{opt}</span><span style={{ color: "#1f2244" }}>{n}</span>
             </li>
           ))}
@@ -202,7 +202,7 @@ function QuestionStat({ stat }: { stat: Stat }) {
         </ul>
       )}
       {stat.textResponses && stat.textResponses.length === 0 && (q.type === "text" || q.type === "textarea") && (
-        <p className="text-xs font-jetbrains" style={{ color: "#9ca3af" }}>Aucune réponse texte.</p>
+        <p className="text-xs" style={{ color: "#9ca3af" }}>Aucune réponse texte.</p>
       )}
     </div>
   );

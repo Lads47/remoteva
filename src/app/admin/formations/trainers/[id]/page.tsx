@@ -102,7 +102,7 @@ export default function TrainerDetailPage({
   if (loading) {
     return (
       <div
-        className="text-center py-12 font-jetbrains text-sm"
+        className="text-center py-12 text-sm"
         style={{ color: "#727485" }}
       >
         Chargement...
@@ -115,7 +115,7 @@ export default function TrainerDetailPage({
       <div>
         <Link
           href="/admin/formations/trainers"
-          className="text-xs font-jetbrains underline"
+          className="text-xs underline"
           style={{ color: "#727485" }}
         >
           ← Formateurs
@@ -143,14 +143,14 @@ export default function TrainerDetailPage({
           <div className="flex gap-2 mt-2">
             {trainer.isExternal ? (
               <span
-                className="px-2 py-0.5 rounded text-xs font-jetbrains"
+                className="px-2 py-0.5 rounded text-xs"
                 style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
               >
                 Formateur externe (sous-traitant)
               </span>
             ) : (
               <span
-                className="px-2 py-0.5 rounded text-xs font-jetbrains"
+                className="px-2 py-0.5 rounded text-xs"
                 style={{ backgroundColor: "#e0e7ff", color: "#3730a3" }}
               >
                 Formateur interne
@@ -195,7 +195,7 @@ export default function TrainerDetailPage({
 
       {sessions.length === 0 ? (
         <div
-          className="text-center py-8 border rounded-lg font-jetbrains text-sm"
+          className="text-center py-8 border rounded-lg text-sm"
           style={{ borderColor: "#e5e7eb", color: "#727485" }}
         >
           Aucune session animée pour l&apos;instant
@@ -245,13 +245,13 @@ export default function TrainerDetailPage({
                       </span>
                     </Td>
                     <Td>
-                      <span className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+                      <span className="text-xs" style={{ color: "#727485" }}>
                         {fmtDate(s.dateDebut)} → {fmtDate(s.dateFin)}
                       </span>
                     </Td>
                     <Td>
                       <span
-                        className="px-2 py-0.5 rounded text-xs font-jetbrains"
+                        className="px-2 py-0.5 rounded text-xs"
                         style={{ backgroundColor: st.bg, color: st.color }}
                       >
                         {st.label}
@@ -276,14 +276,14 @@ export default function TrainerDetailPage({
                                 href={`https://drive.google.com/file/d/${s.trainerContractDriveFileId}/view`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="font-jetbrains text-xs underline"
+                                className="text-xs underline"
                                 style={{ color: "#1d4ed8" }}
                               >
                                 📎 Voir le contrat
                               </a>
                               {s.trainerContractSentAt && (
                                 <span
-                                  className="text-xs font-jetbrains"
+                                  className="text-xs"
                                   style={{ color: "#727485" }}
                                 >
                                   envoyé {fmtDateTime(s.trainerContractSentAt)}
@@ -292,7 +292,7 @@ export default function TrainerDetailPage({
                             </div>
                           ) : s.trainerFeeAmount ? (
                             <span
-                              className="font-jetbrains text-xs"
+                              className="text-xs"
                               style={{ color: "#92400e" }}
                             >
                               ⚠ non généré
@@ -313,7 +313,7 @@ export default function TrainerDetailPage({
 
       {trainer.isExternal && sessions.length > sessionsAvecContrat.length && (
         <p
-          className="text-xs font-jetbrains mt-4"
+          className="text-xs mt-4"
           style={{ color: "#92400e" }}
         >
           ⚠ Certaines sessions n&apos;ont pas de contrat de sous-traitance généré.
@@ -339,7 +339,7 @@ function SummaryCard({
       className="p-4 rounded-xl border"
       style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}
     >
-      <div className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+      <div className="text-xs" style={{ color: "#727485" }}>
         {label}
       </div>
       <div
@@ -361,7 +361,7 @@ function Th({
 }) {
   return (
     <th
-      className="px-3 py-2 text-xs font-jetbrains font-medium"
+      className="px-3 py-2 text-xs font-medium"
       style={{ color: "#727485", textAlign: align ?? "left" }}
     >
       {children}

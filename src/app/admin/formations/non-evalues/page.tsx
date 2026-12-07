@@ -66,19 +66,19 @@ export default function NonEvaluesPage() {
       <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
         Stagiaires non évalués
       </h1>
-      <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+      <p className="text-sm mt-1" style={{ color: "#727485" }}>
         Stagiaires en statut <strong>terminé</strong> qui n&apos;ont pas encore
         d&apos;évaluation finale (ni grille remplie, ni atteinte d&apos;objectifs saisie).
         À traiter pour fiabiliser le bilan Qualiopi (indicateurs 6 et 11).
       </p>
 
       {loading ? (
-        <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>
+        <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>
           Chargement...
         </div>
       ) : list && list.length === 0 ? (
         <div
-          className="mt-8 p-6 rounded-xl border text-center font-jetbrains text-sm"
+          className="mt-8 p-6 rounded-xl border text-center text-sm"
           style={{ borderColor: "#86efac", backgroundColor: "#f0fdf4", color: "#166534" }}
         >
           ✓ Tous les stagiaires terminés sont évalués. Rien à faire.
@@ -104,7 +104,7 @@ export default function NonEvaluesPage() {
                     </h3>
                     {urgent && (
                       <span
-                        className="text-xs font-jetbrains px-2 py-0.5 rounded-full"
+                        className="text-xs px-2 py-0.5 rounded-full"
                         style={{ backgroundColor: "#fecaca", color: "#991b1b" }}
                       >
                         ⚠ {days}j sans évaluation
@@ -112,19 +112,19 @@ export default function NonEvaluesPage() {
                     )}
                     {!urgent && (
                       <span
-                        className="text-xs font-jetbrains px-2 py-0.5 rounded-full"
+                        className="text-xs px-2 py-0.5 rounded-full"
                         style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
                       >
                         {days}j depuis la fin
                       </span>
                     )}
                   </div>
-                  <div className="text-xs mt-1 font-jetbrains" style={{ color: "#727485" }}>
+                  <div className="text-xs mt-1" style={{ color: "#727485" }}>
                     {t.formationNomLong} · Session{" "}
                     <strong style={{ color: "#1f2244" }}>{t.sessionCode}</strong> · fin{" "}
                     {fmtDate(t.sessionDateFin)}
                   </div>
-                  <div className="text-xs mt-1 font-jetbrains" style={{ color: "#727485" }}>
+                  <div className="text-xs mt-1" style={{ color: "#727485" }}>
                     {t.formationHasGrid ? (
                       <>
                         <strong style={{ color: t.evaluationsCount === 0 ? "#991b1b" : "#92400e" }}>
@@ -142,8 +142,8 @@ export default function NonEvaluesPage() {
                 <div className="flex gap-2 flex-wrap">
                   <Link
                     href={`/admin/formations/trainees/${t.id}`}
-                    className="text-xs px-3 py-1.5 rounded-full text-white cursor-pointer"
-                    style={{ backgroundColor: "#1f2244" }}
+                    className="text-xs px-3 py-1.5 rounded-full cursor-pointer"
+                    style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
                   >
                     Évaluer →
                   </Link>

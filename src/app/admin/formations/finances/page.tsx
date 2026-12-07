@@ -105,13 +105,13 @@ export default function FinancesPage() {
           <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
             Finances par session
           </h1>
-          <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+          <p className="text-sm mt-1" style={{ color: "#727485" }}>
             CA HT par session, coûts de sous-traitance et marge brute. Les sessions
             terminées de l&apos;année sélectionnée uniquement.
           </p>
         </div>
         <div className="flex gap-2 items-center">
-          <label className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+          <label className="text-xs" style={{ color: "#727485" }}>
             Année
           </label>
           <select
@@ -126,7 +126,7 @@ export default function FinancesPage() {
               </option>
             ))}
           </select>
-          <label className="text-xs font-jetbrains ml-2" style={{ color: "#727485" }}>
+          <label className="text-xs ml-2" style={{ color: "#727485" }}>
             Formation
           </label>
           <select
@@ -147,14 +147,14 @@ export default function FinancesPage() {
 
       {loading ? (
         <div
-          className="text-center py-12 font-jetbrains text-sm"
+          className="text-center py-12 text-sm"
           style={{ color: "#727485" }}
         >
           Chargement...
         </div>
       ) : !overview ? (
         <div
-          className="text-center py-12 font-jetbrains text-sm border rounded-lg"
+          className="text-center py-12 text-sm border rounded-lg"
           style={{ color: "#727485", borderColor: "#e5e7eb" }}
         >
           Aucune donnée disponible
@@ -201,7 +201,7 @@ export default function FinancesPage() {
           {/* === Tableau par session === */}
           {overview.sessions.length === 0 ? (
             <div
-              className="text-center py-8 font-jetbrains text-sm border rounded-lg"
+              className="text-center py-8 text-sm border rounded-lg"
               style={{ color: "#727485", borderColor: "#e5e7eb" }}
             >
               Aucune session terminée pour cette période
@@ -242,7 +242,7 @@ export default function FinancesPage() {
                         </Link>
                       </Td>
                       <Td>
-                        <span className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+                        <span className="text-xs" style={{ color: "#727485" }}>
                           {fmtDate(s.dateDebut)} → {fmtDate(s.dateFin)}
                         </span>
                       </Td>
@@ -257,7 +257,7 @@ export default function FinancesPage() {
                             {s.trainerNomComplet}
                             {s.trainerIsExternal && (
                               <span
-                                className="ml-1.5 px-1.5 py-0.5 rounded text-xs font-jetbrains"
+                                className="ml-1.5 px-1.5 py-0.5 rounded text-xs"
                                 style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
                               >
                                 ext
@@ -295,7 +295,7 @@ export default function FinancesPage() {
                       <Td align="right">
                         {s.margePct !== null ? (
                           <span
-                            className="font-jetbrains text-xs"
+                            className="tabular-nums text-xs"
                             style={{
                               color:
                                 s.margePct >= 60
@@ -353,7 +353,7 @@ export default function FinancesPage() {
           )}
 
           <p
-            className="text-xs font-jetbrains mt-4"
+            className="text-xs mt-4"
             style={{ color: "#727485" }}
           >
             ℹ️ Le CA HT par stagiaire = son montant HT contractualisé s&apos;il est
@@ -383,7 +383,7 @@ function StatCard({
       className="p-4 rounded-xl border"
       style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}
     >
-      <div className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+      <div className="text-xs" style={{ color: "#727485" }}>
         {label}
       </div>
       <div className="text-2xl font-bold mt-1" style={{ color: color || "#1f2244" }}>
@@ -391,7 +391,7 @@ function StatCard({
       </div>
       {hint && (
         <div
-          className="text-xs font-jetbrains mt-1"
+          className="text-xs mt-1"
           style={{ color: color || "#727485" }}
         >
           {hint}
@@ -410,7 +410,7 @@ function Th({
 }) {
   return (
     <th
-      className="px-3 py-2 text-xs font-jetbrains font-medium"
+      className="px-3 py-2 text-xs font-medium"
       style={{
         color: "#727485",
         textAlign: align ?? "left",

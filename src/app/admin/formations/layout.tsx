@@ -156,7 +156,7 @@ export default function FormationsLayout({ children }: { children: React.ReactNo
 
       {/* Fil d'Ariane (pages profondes uniquement) */}
       {showCrumbs && (
-        <nav className="mb-5 flex items-center gap-1.5 flex-wrap text-xs font-jetbrains" style={{ color: "#9ca3af" }}>
+        <nav className="mb-5 flex items-center gap-1.5 flex-wrap text-xs" style={{ color: "#9ca3af" }}>
           {crumbs.map((c, i) => {
             const isLast = i === crumbs.length - 1;
             return (

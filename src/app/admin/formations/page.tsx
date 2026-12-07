@@ -172,7 +172,7 @@ export default function FormationsDashboardPage() {
         <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
           Formations
         </h1>
-        <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+        <p className="text-sm mt-1" style={{ color: "#727485" }}>
           Tableau de bord {stats?.year ?? new Date().getFullYear()} — vue d&apos;ensemble de l&apos;organisme de formation
         </p>
       </div>
@@ -214,7 +214,7 @@ export default function FormationsDashboardPage() {
 
       {/* Alerte stagiaires bloqués */}
       {stats && stats.pendingTrainees > 0 && (
-        <div className="mb-3 p-3 rounded-lg text-sm font-jetbrains" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+        <div className="mb-3 p-3 rounded-lg text-sm" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
           ⚠ <strong>{stats.pendingTrainees} stagiaire{stats.pendingTrainees > 1 ? "s" : ""} bloqué{stats.pendingTrainees > 1 ? "s" : ""}</strong>
           {" "}en statut intermédiaire (devis ou convention envoyée) depuis plus de 14 jours.
           {" "}<Link href="/admin/formations/sessions" className="underline">Voir les sessions →</Link>
@@ -224,7 +224,7 @@ export default function FormationsDashboardPage() {
 
       {/* Alerte stagiaires terminés non évalués */}
       {stats && stats.nonEvalues > 0 && (
-        <div className="mb-6 p-3 rounded-lg text-sm font-jetbrains" style={{ backgroundColor: "#fef2f2", color: "#991b1b" }}>
+        <div className="mb-6 p-3 rounded-lg text-sm" style={{ backgroundColor: "#fef2f2", color: "#991b1b" }}>
           ⚠ <strong>{stats.nonEvalues} stagiaire{stats.nonEvalues > 1 ? "s" : ""} terminé{stats.nonEvalues > 1 ? "s" : ""} non évalué{stats.nonEvalues > 1 ? "s" : ""}</strong>
           {" "}— à compléter pour fiabiliser le bilan Qualiopi (ind. 6 et 11).
           {" "}<Link href="/admin/formations/non-evalues" className="underline">Voir la liste →</Link>
@@ -265,10 +265,10 @@ function StatCard({
 }) {
   const inner = (
     <>
-      <div className="text-xs font-jetbrains" style={{ color: "#727485" }}>{label}</div>
+      <div className="text-xs" style={{ color: "#727485" }}>{label}</div>
       <div className="text-2xl font-bold mt-1" style={{ color: color || "#1f2244" }}>{value}</div>
       {hint && (
-        <div className="text-xs font-jetbrains mt-1" style={{ color: "#991b1b" }}>{hint}</div>
+        <div className="text-xs mt-1" style={{ color: "#991b1b" }}>{hint}</div>
       )}
     </>
   );
@@ -356,7 +356,7 @@ function QualiopiDashboard({
             <h2 className="text-lg font-semibold flex items-center gap-2" style={{ color: "#1f2244" }}>
               <span>📊</span>
               <span>Indicateurs Qualiopi</span>
-              <span className="text-xs font-jetbrains font-normal" style={{ color: "#9ca3af" }}>
+              <span className="text-xs font-normal" style={{ color: "#9ca3af" }}>
                 {selectedYear}
               </span>
             </h2>
@@ -365,7 +365,7 @@ function QualiopiDashboard({
                 {summaryChips.map((chip, i) => (
                   <span
                     key={i}
-                    className="text-[11px] font-jetbrains px-2 py-0.5 rounded-full"
+                    className="text-[11px] px-2 py-0.5 rounded-full"
                     style={{ backgroundColor: "#f3f4f6", color: chip.color }}
                   >
                     {chip.label}
@@ -374,7 +374,7 @@ function QualiopiDashboard({
               </div>
             )}
             {expanded && (
-              <p className="text-xs font-jetbrains mt-0.5" style={{ color: "#727485" }}>
+              <p className="text-xs mt-0.5" style={{ color: "#727485" }}>
                 Bilan annuel — sessions terminées dans l&apos;année {selectedYear}
               </p>
             )}
@@ -388,11 +388,11 @@ function QualiopiDashboard({
               onKeyDown={(e) => e.stopPropagation()}
               role="presentation"
             >
-              <label className="text-xs font-jetbrains" style={{ color: "#727485" }}>Année :</label>
+              <label className="text-xs" style={{ color: "#727485" }}>Année :</label>
               <select
                 value={selectedYear}
                 onChange={(e) => onYearChange(Number(e.target.value))}
-                className="text-sm font-jetbrains px-3 py-1.5 rounded-lg border"
+                className="text-sm px-3 py-1.5 rounded-lg border"
                 style={{ borderColor: "#e5e7eb", backgroundColor: "white", color: "#1f2244" }}
               >
                 {yearOptions.map((y) => (
@@ -401,8 +401,8 @@ function QualiopiDashboard({
               </select>
               <a
                 href={`/api/admin/formations/qualiopi-stats/pdf?year=${selectedYear}`}
-                className="text-xs font-jetbrains px-3 py-1.5 rounded-lg border cursor-pointer"
-                style={{ borderColor: "#1f2244", color: "#1f2244", backgroundColor: "white" }}
+                className="text-xs px-3 py-1.5 rounded-lg border cursor-pointer"
+                style={{ borderColor: "#7dcef5", color: "#1f2244", backgroundColor: "white" }}
                 title="Télécharger un PDF du bilan annuel pour audit Qualiopi"
                 target="_blank"
                 rel="noreferrer"
@@ -411,8 +411,8 @@ function QualiopiDashboard({
               </a>
               <a
                 href={`/api/admin/audit/zip?year=${selectedYear}`}
-                className="text-xs font-jetbrains px-3 py-1.5 rounded-lg cursor-pointer"
-                style={{ backgroundColor: "#1f2244", color: "white" }}
+                className="text-xs px-3 py-1.5 rounded-lg cursor-pointer"
+                style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
                 title="Préparer un ZIP avec le bilan Qualiopi + les contrats de sous-traitance + le manifest formateurs (Qualiopi audit)"
               >
                 📦 Dossier audit
@@ -454,14 +454,14 @@ function QualiopiDashboard({
       <ExternalLinks links={qualiopiLinks} />
 
       {loading && (
-        <div className="text-sm font-jetbrains" style={{ color: "#9ca3af" }}>Chargement des indicateurs…</div>
+        <div className="text-sm" style={{ color: "#9ca3af" }}>Chargement des indicateurs…</div>
       )}
 
       {!loading && stats && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* === Activité === */}
           <QualiopiBlock title="Activité" icon="🏛">
-            <div className="text-[11px] font-jetbrains mb-3" style={{ color: "#727485" }}>
+            <div className="text-[11px] mb-3" style={{ color: "#727485" }}>
               <strong style={{ color: "#1f2244" }}>{stats.activity.sessionsCount}</strong> session{stats.activity.sessionsCount > 1 ? "s" : ""} terminée{stats.activity.sessionsCount > 1 ? "s" : ""}
               {" · "}
               <strong style={{ color: "#1f2244" }}>{stats.activity.formationsDistinctesCount}</strong> formation{stats.activity.formationsDistinctesCount > 1 ? "s" : ""} distincte{stats.activity.formationsDistinctesCount > 1 ? "s" : ""}
@@ -484,7 +484,7 @@ function QualiopiDashboard({
               hint={`/ ${stats.activity.heuresStagiairesNominales} h nominales`}
               color="#3730a3"
             />
-            <div className="flex items-center justify-between text-xs font-jetbrains mt-3 pt-3 border-t" style={{ borderColor: "#e5e7eb" }}>
+            <div className="flex items-center justify-between text-xs mt-3 pt-3 border-t" style={{ borderColor: "#e5e7eb" }}>
               <span style={{ color: "#727485" }}>♿ Stagiaires en situation de handicap</span>
               <strong style={{ color: stats.activity.stagiairesPSH > 0 ? "#3730a3" : "#1f2244" }}>
                 {stats.activity.stagiairesPSH}
@@ -509,7 +509,7 @@ function QualiopiDashboard({
               ]}
             />
             {stats.pedagogy.nonEvalues > 0 && (
-              <div className="text-[11px] font-jetbrains mt-2" style={{ color: "#92400e" }}>
+              <div className="text-[11px] mt-2" style={{ color: "#92400e" }}>
                 ⚠ {stats.pedagogy.nonEvalues} stagiaire{stats.pedagogy.nonEvalues > 1 ? "s" : ""} non évalué{stats.pedagogy.nonEvalues > 1 ? "s" : ""} — à compléter pour fiabiliser
               </div>
             )}
@@ -627,7 +627,7 @@ function QualiopiDashboard({
                 ]}
               />
             )}
-            <div className="text-[11px] font-jetbrains mt-2 text-right" style={{ color: "#727485" }}>
+            <div className="text-[11px] mt-2 text-right" style={{ color: "#727485" }}>
               Délai moyen de résolution :{" "}
               <strong style={{ color: "#1f2244" }}>
                 {stats.complaints.averageResolutionDays > 0 ? `${stats.complaints.averageResolutionDays} j` : "—"}
@@ -638,7 +638,7 @@ function QualiopiDashboard({
       )}
 
       {!loading && !stats && (
-        <div className="text-sm font-jetbrains" style={{ color: "#991b1b" }}>
+        <div className="text-sm" style={{ color: "#991b1b" }}>
           Impossible de charger les indicateurs.
         </div>
       )}
@@ -657,7 +657,7 @@ function ExternalLinks({ links }: { links: QualiopiLinks | null }) {
 
   if (items.length === 0) {
     return (
-      <div className="p-3 rounded-lg border text-xs font-jetbrains mb-4" style={{ borderColor: "#fde68a", backgroundColor: "#fffbeb", color: "#92400e" }}>
+      <div className="p-3 rounded-lg border text-xs mb-4" style={{ borderColor: "#fde68a", backgroundColor: "#fffbeb", color: "#92400e" }}>
         💡 Tu peux lier ici tes docs de <strong>veille</strong> et de <strong>partenaires handicap</strong> (indicateurs 25-28) — voir Paramètres communs → 🔗 Liens Qualiopi.
       </div>
     );
@@ -677,7 +677,7 @@ function ExternalLinks({ links }: { links: QualiopiLinks | null }) {
             <span className="text-xl">{it.icon}</span>
             <div className="min-w-0">
               <div className="text-sm font-semibold truncate" style={{ color: "#1f2244" }}>{it.label}</div>
-              <div className="text-[11px] font-jetbrains" style={{ color: "#727485" }}>{it.indicators} · Document Drive externe</div>
+              <div className="text-[11px]" style={{ color: "#727485" }}>{it.indicators} · Document Drive externe</div>
             </div>
           </div>
           <span className="text-sm" style={{ color: "#1f2244" }}>↗</span>
@@ -720,7 +720,7 @@ function SheetCard({
             <div className="text-sm font-semibold truncate" style={{ color }}>
               {title}
             </div>
-            <div className="text-[11px] font-jetbrains" style={{ color: "#727485" }}>
+            <div className="text-[11px]" style={{ color: "#727485" }}>
               {subtitle}
               {" · "}
               {sheet.lastSync
@@ -735,7 +735,7 @@ function SheetCard({
   }
   return (
     <div
-      className="p-3 rounded-lg border text-xs font-jetbrains"
+      className="p-3 rounded-lg border text-xs"
       style={{ borderColor: "#fde68a", backgroundColor: "#fffbeb", color: "#92400e" }}
     >
       <div className="flex items-center gap-2">
@@ -778,7 +778,7 @@ function CounterChip({
       <div className="text-xl">{icon}</div>
       <div className="min-w-0">
         <div className="text-lg font-bold leading-tight" style={{ color: color || "#1f2244" }}>{value}</div>
-        <div className="text-[10px] font-jetbrains truncate" style={{ color: "#727485" }}>{label}</div>
+        <div className="text-[10px] truncate" style={{ color: "#727485" }}>{label}</div>
       </div>
     </div>
   );
@@ -806,12 +806,12 @@ function MetricBar({
   return (
     <div className="mb-3 last:mb-0">
       <div className="flex items-baseline justify-between gap-2 mb-1">
-        <div className="text-xs font-jetbrains" style={{ color: "#727485" }}>{label}</div>
+        <div className="text-xs" style={{ color: "#727485" }}>{label}</div>
         <div className="text-right">
-          <span className="text-sm font-semibold font-jetbrains" style={{ color }}>
+          <span className="text-sm font-semibold" style={{ color }}>
             {value}{suffix}
           </span>
-          {hint && <span className="text-[10px] font-jetbrains ml-2" style={{ color: "#9ca3af" }}>{hint}</span>}
+          {hint && <span className="text-[10px] ml-2" style={{ color: "#9ca3af" }}>{hint}</span>}
         </div>
       </div>
       <div className="relative h-2 rounded-full overflow-hidden" style={{ backgroundColor: "#e5e7eb" }}>
@@ -843,7 +843,7 @@ function BigPercent({ label, value, color }: { label: string; value: number; col
   return (
     <div className="text-center mb-3">
       <div className="text-3xl font-bold" style={{ color }}>{value} %</div>
-      <div className="text-[11px] font-jetbrains" style={{ color: "#727485" }}>{label}</div>
+      <div className="text-[11px]" style={{ color: "#727485" }}>{label}</div>
     </div>
   );
 }
@@ -858,7 +858,7 @@ function StackedSegments({
 }) {
   if (total === 0) {
     return (
-      <div className="text-[11px] font-jetbrains italic text-center py-2" style={{ color: "#9ca3af" }}>
+      <div className="text-[11px] italic text-center py-2" style={{ color: "#9ca3af" }}>
         Aucune donnée
       </div>
     );
@@ -878,7 +878,7 @@ function StackedSegments({
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2">
         {segments.map((s, i) => (
-          <div key={i} className="flex items-center gap-1 text-[11px] font-jetbrains" style={{ color: "#1f2244" }}>
+          <div key={i} className="flex items-center gap-1 text-[11px]" style={{ color: "#1f2244" }}>
             <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: s.color }} />
             <span style={{ color: "#727485" }}>{s.label}</span>
             <strong>{s.value}</strong>
@@ -952,14 +952,14 @@ function Gauge({
             {value !== null ? value : "—"}
           </div>
           <div
-            className="font-jetbrains leading-tight"
+            className="leading-tight"
             style={{ color: "#9ca3af", fontSize: 10, marginTop: 2 }}
           >
             / {max}
           </div>
         </div>
       </div>
-      <div className="text-[11px] font-jetbrains mt-2 text-center" style={{ color: "#727485" }}>
+      <div className="text-[11px] mt-2 text-center" style={{ color: "#727485" }}>
         {label}
       </div>
     </div>
@@ -1035,7 +1035,7 @@ function NpsDial({
           </g>
         )}
       </svg>
-      <div className="text-[10px] font-jetbrains" style={{ color: "#727485" }}>
+      <div className="text-[10px]" style={{ color: "#727485" }}>
         NPS · {total > 0 ? `${promoters} P / ${passives} Pa / ${detractors} D` : "0 répondant"}
       </div>
     </div>

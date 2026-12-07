@@ -26,7 +26,7 @@ export default function ParametresCommunsLayout({ children }: { children: React.
         <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
           Paramètres communs
         </h1>
-        <p className="text-sm font-jetbrains mt-1" style={{ color: "#727485" }}>
+        <p className="text-sm mt-1" style={{ color: "#727485" }}>
           Configuration partagée entre toutes les formations : intégration Sellsy, templates Drive,
           et questionnaire de satisfaction.
         </p>

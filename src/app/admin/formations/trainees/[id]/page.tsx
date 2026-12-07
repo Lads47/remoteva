@@ -354,12 +354,12 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
   }, [trainee]);
 
   if (loading) {
-    return <div className="text-center py-12 font-jetbrains text-sm" style={{ color: "#727485" }}>Chargement...</div>;
+    return <div className="text-center py-12 text-sm" style={{ color: "#727485" }}>Chargement...</div>;
   }
   if (error || !trainee) {
     return (
       <div className="text-center py-12">
-        <p className="font-jetbrains text-sm" style={{ color: "#727485" }}>{error || "Stagiaire introuvable"}</p>
+        <p className="text-sm" style={{ color: "#727485" }}>{error || "Stagiaire introuvable"}</p>
         <Link href="/admin/formations/sessions" className="mt-4 inline-block underline text-sm" style={{ color: "#1f2244" }}>
           ← Retour aux sessions
         </Link>
@@ -374,21 +374,21 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
         <div>
           <Link
             href={`/admin/formations/sessions/${trainee.session.id}`}
-            className="text-xs font-jetbrains underline"
+            className="text-xs underline"
             style={{ color: "#727485" }}
           >
             ← Session {trainee.session.code}
           </Link>
           <div className="flex items-center gap-3 flex-wrap mt-2">
             <span
-              className="px-2 py-0.5 rounded text-xs font-jetbrains"
+              className="px-2 py-0.5 rounded text-xs"
               style={{ backgroundColor: "#e0e7ff", color: "#3730a3" }}
             >
               {STATUS_LABELS[trainee.status] ?? trainee.status}
             </span>
             {trainee.psh && (
               <span
-                className="px-2 py-0.5 rounded text-xs font-jetbrains"
+                className="px-2 py-0.5 rounded text-xs"
                 style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
               >
                 PSH
@@ -399,7 +399,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
             {trainee.prenom} {trainee.nom}
             {trainee.isTest && (
               <span
-                className="px-2 py-0.5 rounded text-xs font-jetbrains font-medium"
+                className="px-2 py-0.5 rounded text-xs font-medium"
                 style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
                 title="Stagiaire de test : exclu des stats Qualiopi, du BPF et des relances automatiques"
               >
@@ -407,14 +407,14 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
               </span>
             )}
           </h1>
-          <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
+          <p className="text-sm mt-1" style={{ color: "#727485" }}>
             {trainee.formation.nomLong} · session du {fmtDate(trainee.session.dateDebut)} au{" "}
             {fmtDate(trainee.session.dateFin)}
           </p>
         </div>
         <div className="flex flex-col gap-2 items-end mt-2">
           <div className="flex items-center gap-2">
-            <label className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+            <label className="text-xs" style={{ color: "#727485" }}>
               Statut :
             </label>
             <TraineeStatusDropdown
@@ -431,7 +431,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
           <Link
             href={`/admin/formations/trainees/${trainee.id}/edit`}
             className="text-xs px-3 py-1.5 rounded-full border cursor-pointer"
-            style={{ borderColor: "#1f2244", color: "#1f2244" }}
+            style={{ borderColor: "#7dcef5", color: "#1f2244" }}
           >
             Modifier
           </Link>
@@ -456,7 +456,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
             <div className="text-sm font-semibold" style={{ color: "#92400e" }}>
               Prochaine étape : envoyer le devis
             </div>
-            <div className="text-xs mt-0.5 font-jetbrains" style={{ color: "#b45309" }}>
+            <div className="text-xs mt-0.5" style={{ color: "#b45309" }}>
               Crée la fiche {trainee.inscriptionType === "entreprise" ? "entreprise" : "particulier"} dans Sellsy,
               ajoute l&apos;opportunité, génère le devis et l&apos;envoie au stagiaire par mail (avec PDF en pièce jointe).
               « Générer sans envoyer » crée tout mais n&apos;envoie rien au stagiaire (à envoyer plus tard).
@@ -467,15 +467,15 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
               onClick={() => handleSendDevis(false)}
               disabled={actionLoading}
               className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50 border"
-              style={{ borderColor: "#1f2244", color: "#1f2244", backgroundColor: "white" }}
+              style={{ borderColor: "#7dcef5", color: "#1f2244", backgroundColor: "white" }}
             >
               {actionLoading ? "…" : "Générer sans envoyer"}
             </button>
             <button
               onClick={() => handleSendDevis(true)}
               disabled={actionLoading}
-              className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: "#1f2244" }}
+              className="px-4 py-2 rounded-full text-sm font-medium cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
             >
               {actionLoading ? "Création en cours..." : "Envoyer le devis"}
             </button>
@@ -483,7 +483,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
         </div>
       )}
       {trainee.status !== "inscrit" && trainee.sellsyEstimateId && (
-        <div className="p-3 rounded-lg border text-sm font-jetbrains flex items-center gap-2" style={{ borderColor: "#dcfce7", backgroundColor: "#f0fdf4", color: "#166534" }}>
+        <div className="p-3 rounded-lg border text-sm flex items-center gap-2" style={{ borderColor: "#dcfce7", backgroundColor: "#f0fdf4", color: "#166534" }}>
           ✓ Devis Sellsy <strong>#{trainee.sellsyEstimateId}</strong> envoyé. Opportunité Sellsy : #{trainee.sellsyOpportunityId}.
         </div>
       )}
@@ -515,7 +515,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
                 <div className="text-sm font-semibold" style={{ color: sent ? "#1d4ed8" : "#92400e" }}>
                   {sent ? `${Doc} envoyé(e) — renvoi possible` : `Envoyer la ${docWord} par mail`}
                 </div>
-                <div className="text-xs mt-0.5 font-jetbrains" style={{ color: sent ? "#1e40af" : "#b45309" }}>
+                <div className="text-xs mt-0.5" style={{ color: sent ? "#1e40af" : "#b45309" }}>
                   {sent
                     ? `Le stagiaire a déjà reçu sa ${docWord}. Tu peux la renvoyer (correction email, document perdu…).`
                     : `Génère la ${docWord} depuis le template Drive et l'envoie au stagiaire par mail (avec CGV + RI en PJ).`}
@@ -524,8 +524,13 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
               <button
                 onClick={handleSendConvention}
                 disabled={actionLoading}
-                className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                style={{ backgroundColor: sent ? "#1d4ed8" : "#1f2244" }}
+                className="px-4 py-2 rounded-full text-sm font-medium border cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                style={{
+                  // Envoyer = action principale (cyan plein) ; Renvoyer = secondaire (contour cyan)
+                  borderColor: "#7dcef5",
+                  color: "#1f2244",
+                  backgroundColor: sent ? "white" : "#7dcef5",
+                }}
               >
                 {actionLoading ? "Envoi en cours..." : sent ? `Renvoyer la ${docWord}` : `Envoyer la ${docWord}`}
               </button>
@@ -557,7 +562,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
                 : "Convocation manuelle (hors cron J-14)"}
             </div>
             <div
-              className="text-xs mt-0.5 font-jetbrains"
+              className="text-xs mt-0.5"
               style={{
                 color: trainee.status === "convoque" || trainee.status === "en_formation" ? "#1e40af" : "#b45309",
               }}
@@ -570,9 +575,12 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
           <button
             onClick={handleSendConvocation}
             disabled={actionLoading}
-            className="px-4 py-2 rounded-full text-sm font-medium text-white cursor-pointer disabled:opacity-50 whitespace-nowrap"
+            className="px-4 py-2 rounded-full text-sm font-medium border cursor-pointer disabled:opacity-50 whitespace-nowrap"
             style={{
-              backgroundColor: trainee.status === "convoque" || trainee.status === "en_formation" ? "#1d4ed8" : "#1f2244",
+              // Envoyer = action principale (cyan plein) ; Renvoyer = secondaire (contour cyan)
+              borderColor: "#7dcef5",
+              color: "#1f2244",
+              backgroundColor: trainee.status === "convoque" || trainee.status === "en_formation" ? "white" : "#7dcef5",
             }}
           >
             {actionLoading
@@ -596,7 +604,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
             <div className="text-sm font-semibold" style={{ color: "#166534" }}>
               Documents de fin envoyés — re-génération possible
             </div>
-            <div className="text-xs mt-0.5 font-jetbrains" style={{ color: "#15803d" }}>
+            <div className="text-xs mt-0.5" style={{ color: "#15803d" }}>
               Re-génère le certificat + l&apos;attestation et les renvoie au stagiaire — ou seulement sur Drive, sans mail.
               Utile après mise à jour de template ou correction de données (override objectifs, dates, etc.).
             </div>
@@ -624,7 +632,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
 
       {actionFeedback && (
         <div
-          className={`p-3 rounded-lg text-sm font-jetbrains ${
+          className={`p-3 rounded-lg text-sm ${
             actionFeedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -638,11 +646,11 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
           <h2 className="text-sm font-semibold uppercase tracking-wide" style={{ color: "#1f2244" }}>
             Documents administratifs
           </h2>
-          <span className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+          <span className="text-xs" style={{ color: "#727485" }}>
             {trainee.documents?.length ?? 0} document{(trainee.documents?.length ?? 0) > 1 ? "s" : ""} généré{(trainee.documents?.length ?? 0) > 1 ? "s" : ""}
           </span>
         </div>
-        <p className="text-xs font-jetbrains mb-3" style={{ color: "#727485" }}>
+        <p className="text-xs mb-3" style={{ color: "#727485" }}>
           Génère le document depuis le template Google Doc défini globalement dans
           {" "}<Link href="/admin/formations/parametres-communs/drive" className="underline" style={{ color: "#1f2244" }}>« Templates Drive »</Link>.
           Les variables <code>{"{{NOM}}"}</code>, <code>{"{{FORMATION}}"}</code>, <code>{"{{SESSION_DATES}}"}</code>... sont remplacées automatiquement.
@@ -724,7 +732,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
             <option value="partiellement_atteints">Objectifs partiellement atteints</option>
             <option value="non_atteints">Objectifs non atteints</option>
           </select>
-          <p className="text-xs font-jetbrains mt-1" style={{ color: "#9ca3af" }}>
+          <p className="text-xs mt-1" style={{ color: "#9ca3af" }}>
             « Auto » utilise les notes des grilles d&apos;évaluation pratique :
             tous « acquis » → atteints, mix → partiellement, au moins un « non_acquis » → non atteints.
             Si tu choisis une valeur ici, elle force cette mention sur le PDF de l&apos;attestation.
@@ -732,7 +740,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
         </div>
         {docFeedback && (
           <div
-            className={`p-2.5 mb-3 rounded-lg text-xs font-jetbrains ${
+            className={`p-2.5 mb-3 rounded-lg text-xs ${
               docFeedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
             }`}
           >
@@ -748,7 +756,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
                 style={{ borderColor: "#e5e7eb", backgroundColor: "#fafbff" }}
               >
                 <div className="flex-1 min-w-0">
-                  <div className="font-jetbrains text-xs" style={{ color: "#1f2244" }}>
+                  <div className="text-xs" style={{ color: "#1f2244" }}>
                     <strong>{d.fileName}</strong>
                   </div>
                   <div className="text-xs mt-0.5" style={{ color: "#9ca3af" }}>
@@ -763,7 +771,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
                     target="_blank"
                     rel="noreferrer"
                     className="text-xs px-3 py-1 rounded-full border cursor-pointer"
-                    style={{ borderColor: "#1f2244", color: "#1f2244" }}
+                    style={{ borderColor: "#7dcef5", color: "#1f2244" }}
                   >
                     Ouvrir dans Drive ↗
                   </a>
@@ -772,7 +780,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
             ))}
           </div>
         ) : (
-          <p className="text-xs font-jetbrains italic" style={{ color: "#9ca3af" }}>
+          <p className="text-xs italic" style={{ color: "#9ca3af" }}>
             Aucun document généré pour ce stagiaire.
           </p>
         )}
@@ -839,7 +847,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
       {/* Pré-requis */}
       <Section title="Pré-requis et analyse du besoin">
         {prerequisSchema.length === 0 ? (
-          <p className="text-sm font-jetbrains" style={{ color: "#727485" }}>
+          <p className="text-sm" style={{ color: "#727485" }}>
             Aucun schéma de pré-requis défini pour cette formation.
           </p>
         ) : (
@@ -854,7 +862,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
                     <div className="text-xs font-medium mb-1" style={{ color: "#374151" }}>
                       {field.label}
                     </div>
-                    <div className="text-sm font-jetbrains" style={{ color: "#1f2244" }}>
+                    <div className="text-sm" style={{ color: "#1f2244" }}>
                       {formatPrerequisAnswer(field, raw)}
                     </div>
                   </div>
@@ -887,7 +895,7 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
       {/* Timeline événements */}
       <Section title="Historique (audit interne)">
         {trainee.events.length === 0 ? (
-          <p className="text-sm font-jetbrains" style={{ color: "#727485" }}>
+          <p className="text-sm" style={{ color: "#727485" }}>
             Aucun événement enregistré.
           </p>
         ) : (
@@ -897,14 +905,14 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
               return (
                 <li key={e.id} className="flex gap-3 items-start text-sm">
                   <span
-                    className="text-xs font-jetbrains px-2 py-0.5 rounded mt-0.5 whitespace-nowrap"
+                    className="text-xs px-2 py-0.5 rounded mt-0.5 whitespace-nowrap"
                     style={{ backgroundColor: meta.color + "20", color: meta.color }}
                   >
                     {meta.label}
                   </span>
                   <div className="flex-1 min-w-0">
                     <div style={{ color: "#1f2244" }}>{e.message}</div>
-                    <div className="text-xs font-jetbrains mt-0.5" style={{ color: "#9ca3af" }}>
+                    <div className="text-xs mt-0.5" style={{ color: "#9ca3af" }}>
                       {fmtDateTime(e.createdAt)}
                     </div>
                   </div>
@@ -939,7 +947,7 @@ function Info({ label, value, full, mono }: { label: string; value: string; full
       <div className="text-xs font-medium mb-0.5" style={{ color: "#727485" }}>
         {label}
       </div>
-      <div className={`text-sm ${mono ? "font-jetbrains" : ""}`} style={{ color: "#1f2244" }}>
+      <div className={`text-sm ${mono ? "" : ""}`} style={{ color: "#1f2244" }}>
         {value}
       </div>
     </div>
@@ -975,7 +983,7 @@ function DocGenerateButton({
       onClick={onClick}
       disabled={disabled}
       className="text-xs px-3 py-1.5 rounded-full cursor-pointer disabled:opacity-50"
-      style={{ backgroundColor: "#1f2244", color: "white" }}
+      style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
     >
       {loading ? "Génération..." : `Générer ${label}`}
     </button>
@@ -1040,7 +1048,7 @@ function UploadSignedForm({
         <select
           value={type}
           onChange={(e) => setType(e.target.value)}
-          className="text-xs font-jetbrains px-2 py-1.5 rounded border"
+          className="text-xs px-2 py-1.5 rounded border"
           style={{ borderColor: "#e5e7eb", color: "#1f2244" }}
         >
           <option value="convention_signed">Convention signée</option>
@@ -1065,12 +1073,12 @@ function UploadSignedForm({
           {uploading ? "Upload..." : "Déposer"}
         </button>
       </form>
-      <p className="text-[10px] font-jetbrains mt-1" style={{ color: "#9ca3af" }}>
+      <p className="text-[10px] mt-1" style={{ color: "#9ca3af" }}>
         Le fichier est archivé dans <code>01_INSCRIPTIONS_CONVENTIONS / Prénom Nom</code> sur Drive et apparaît dans la liste ci-dessus. Max 25 MB · PDF, JPEG, PNG ou HEIC.
       </p>
       {feedback && (
         <div
-          className={`mt-2 p-2 rounded-lg text-xs font-jetbrains ${
+          className={`mt-2 p-2 rounded-lg text-xs ${
             feedback.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
           }`}
         >
@@ -1167,7 +1175,7 @@ function MoveSessionControl({
       className="p-3 rounded-xl border flex items-center gap-3 flex-wrap"
       style={{ borderColor: "#e5e7eb", backgroundColor: "#fafbff" }}
     >
-      <span className="text-xs font-jetbrains" style={{ color: "#727485" }}>
+      <span className="text-xs" style={{ color: "#727485" }}>
         Changer de session :
       </span>
       <select
@@ -1190,8 +1198,8 @@ function MoveSessionControl({
       <button
         onClick={handleMove}
         disabled={!target || moving}
-        className="text-xs px-3 py-1.5 rounded-full text-white cursor-pointer disabled:opacity-50"
-        style={{ backgroundColor: "#1f2244" }}
+        className="text-xs px-3 py-1.5 rounded-full cursor-pointer disabled:opacity-50"
+        style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
       >
         {moving ? "Déplacement..." : "Déplacer"}
       </button>
