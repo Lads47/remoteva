@@ -717,7 +717,7 @@ function SessionsPageInner() {
 
       {showForm ? null : sessions.length === 0 ? (
         <div
-          className="text-center py-12 border rounded-lg font-jetbrains text-sm"
+          className="text-center py-12 border rounded-lg text-sm"
           style={{ borderColor: "#e5e7eb", color: "#727485" }}
         >
           {filterFormationId
@@ -729,43 +729,59 @@ function SessionsPageInner() {
           {sessions.map((s) => (
             <div
               key={s.id}
-              className="p-4 rounded-lg border flex items-center justify-between"
-              style={{ borderColor: "#e5e7eb" }}
+              className="p-4 rounded-xl border flex items-start justify-between gap-4 flex-wrap"
+              style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}
             >
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-3 flex-wrap">
+                {/* En-tête : code de session (mono, = identifiant) + statut */}
+                <div className="flex items-center gap-2 flex-wrap mb-1.5">
                   <span
-                    className="px-2 py-0.5 rounded text-xs font-jetbrains"
-                    style={{ backgroundColor: "#1f2244", color: "white" }}
+                    className="font-jetbrains text-[11px] px-2 py-0.5 rounded"
+                    style={{ backgroundColor: "#eef1f6", color: "#1f2244" }}
                   >
                     {s.code}
                   </span>
                   {statusBadge(s.status)}
-                  <span className="text-sm font-jetbrains" style={{ color: "#727485" }}>
+                </div>
+                {/* Titre : nom de la formation (ce qu'on cherche du regard) */}
+                <h3 className="text-[15px] font-semibold leading-snug" style={{ color: "#1f2244" }}>
+                  {s.formationNomLong}
+                  <span className="ml-2 text-xs font-normal font-jetbrains" style={{ color: "#9ca3af" }}>
                     {s.formationCode}
                   </span>
-                </div>
-                <h3 className="font-semibold mt-1" style={{ color: "#1f2244" }}>
-                  {fmtDate(s.dateDebut)} → {fmtDate(s.dateFin)}
                 </h3>
-                <div className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
-                  {s.lieu || "Lieu non précisé"}
-                  {s.horaires && ` · ${s.horaires}`}
-                  {" · "}
-                  {s.traineeCount}/{s.capacite} stagiaire{s.traineeCount > 1 ? "s" : ""}
-                  {" · "}
-                  {s.trainerNomComplet ? (
-                    <span style={{ color: "#1f2244" }}>Formateur : {s.trainerNomComplet}</span>
-                  ) : (
-                    <span style={{ color: "#9ca3af" }}>Pas de formateur</span>
-                  )}
+                {/* Infos structurées (sans-serif, libellé clair + valeur) */}
+                <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2.5 text-sm">
+                  <span>
+                    <span style={{ color: "#9ca3af" }}>Dates </span>
+                    <span style={{ color: "#374151" }}>{fmtDate(s.dateDebut)} → {fmtDate(s.dateFin)}</span>
+                  </span>
+                  <span>
+                    <span style={{ color: "#9ca3af" }}>Lieu </span>
+                    <span style={{ color: "#374151" }}>
+                      {s.lieu || "non précisé"}{s.horaires && ` · ${s.horaires}`}
+                    </span>
+                  </span>
+                  <span>
+                    <span style={{ color: "#9ca3af" }}>Stagiaires </span>
+                    <span className="font-medium" style={{ color: s.traineeCount >= s.capacite ? "#166534" : "#1f2244" }}>
+                      {s.traineeCount} / {s.capacite}
+                    </span>
+                  </span>
+                  <span>
+                    <span style={{ color: "#9ca3af" }}>Formateur </span>
+                    {s.trainerNomComplet
+                      ? <span style={{ color: "#374151" }}>{s.trainerNomComplet}</span>
+                      : <span style={{ color: "#9ca3af" }}>—</span>}
+                  </span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 ml-4">
+              <div className="flex items-center gap-2 flex-wrap">
+                {/* Primaire = cyan plein */}
                 <Link
                   href={`/admin/formations/sessions/${s.id}`}
-                  className="text-xs px-3 py-1.5 rounded-full border"
-                  style={{ borderColor: "#1f2244", color: "#1f2244" }}
+                  className="text-xs px-3.5 py-1.5 rounded-full font-medium cursor-pointer"
+                  style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
                 >
                   Détails
                 </Link>
@@ -773,7 +789,7 @@ function SessionsPageInner() {
                   <>
                     <button
                       onClick={() => handlePreviewTrainerContract(s)}
-                      className="text-xs px-3 py-1.5 rounded-full"
+                      className="text-xs px-3 py-1.5 rounded-full cursor-pointer"
                       style={{ backgroundColor: "#e0e7ff", color: "#3730a3" }}
                       title="Générer le contrat et me l'envoyer pour relecture, SANS l'envoyer au formateur (n'affecte pas l'envoi auto)"
                     >
@@ -781,7 +797,7 @@ function SessionsPageInner() {
                     </button>
                     <button
                       onClick={() => handleRegenerateTrainerContract(s)}
-                      className="text-xs px-3 py-1.5 rounded-full"
+                      className="text-xs px-3 py-1.5 rounded-full cursor-pointer"
                       style={{ backgroundColor: "#fef3c7", color: "#92400e" }}
                       title="(Re)générer + envoyer le contrat de sous-traitance au formateur externe"
                     >
@@ -789,16 +805,17 @@ function SessionsPageInner() {
                     </button>
                   </>
                 )}
+                {/* Secondaire = contour cyan */}
                 <button
                   onClick={() => handleEdit(s)}
-                  className="text-xs px-3 py-1.5 rounded-full"
-                  style={{ backgroundColor: "#7dcef5", color: "#1f2244" }}
+                  className="text-xs px-3.5 py-1.5 rounded-full cursor-pointer"
+                  style={{ backgroundColor: "transparent", border: "1px solid #7dcef5", color: "#1f2244" }}
                 >
                   Modifier
                 </button>
                 <button
                   onClick={() => handleDelete(s.id, s.traineeCount)}
-                  className="text-xs px-3 py-1.5 rounded-full border border-red-200 text-red-600 hover:bg-red-50"
+                  className="text-xs px-3 py-1.5 rounded-full border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
                 >
                   Supprimer
                 </button>
