@@ -17,10 +17,13 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+// Police VARIABLE (pas de liste `weight`) : avec des graisses fixes, Google
+// renvoie des URL « …/l/font?kit=… » que Turbopack rejette au build
+// (« next/font/google queries have exactly one entry ») — build VPS cassé le
+// 2026-12-07. La police variable couvre toujours 400/600/700.
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
 });
 
 export const metadata: Metadata = {
