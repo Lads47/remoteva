@@ -8,6 +8,13 @@
 // - ADMIN_NOTIFY_EMAIL : destinataire des notifs admin (Noémie)
 // - PUBLIC_BASE_URL : URL publique (ex: https://evaremote.com) pour générer les liens admin
 
+import {
+  consignesFormateurHtml,
+  consignesFormateurText,
+  respectSecuriteHtml,
+  respectSecuriteText,
+} from "./prevention-violences";
+
 const RESEND_API_URL = "https://api.resend.com/emails";
 
 export interface SendEmailResult {
@@ -537,6 +544,8 @@ export async function sendTrainerSessionAssignment(params: {
     <li>Diffuser le questionnaire de satisfaction en fin de session (QR ou mail)</li>
   </ul>
 
+  ${consignesFormateurHtml()}
+
   <p>Pour toute question, vous pouvez répondre directement à ce mail.</p>
   <p>Bien cordialement,<br/>Noémie Marphay<br/><em>Les Ateliers du Stream</em></p>
 </body>
@@ -557,6 +566,8 @@ Accéder à votre espace formateur :
 ${params.sessionUrl}
 
 Depuis votre espace vous pourrez consulter les stagiaires, saisir les émargements, évaluer les exercices et diffuser le questionnaire de satisfaction.
+
+${consignesFormateurText()}
 
 Pour toute question, répondez à ce mail.
 
@@ -638,6 +649,8 @@ export async function sendTrainerContractEmail(params: {
     </a>
   </p>
 
+  ${consignesFormateurHtml()}
+
   <p>Pour toute question, vous pouvez répondre directement à ce mail.</p>
   <p>Bien cordialement,<br/>Noémie Marphay<br/><em>Les Ateliers du Stream</em></p>
 </body>
@@ -656,6 +669,8 @@ Merci de retourner le contrat signé à formation@lesateliersdustream.fr.
 
 Accéder à votre espace formateur :
 ${params.sessionUrl}
+
+${consignesFormateurText()}
 
 Pour toute question, répondez à ce mail.
 
@@ -1464,6 +1479,8 @@ export async function sendConvocationToStagiaire(params: {
     (situation de handicap, contraintes spécifiques), contactez-nous au plus vite.
   </p>
 
+  ${respectSecuriteHtml()}
+
   <p>Pour toute question, vous pouvez simplement répondre à ce mail.</p>
   <p>À très bientôt !<br/>Noémie Marphay<br/><em>Les Ateliers du Stream</em></p>
   <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;"/>
@@ -1482,6 +1499,8 @@ Lieu : ${params.sessionLieu || "Lieu à préciser"}${params.sessionHoraires ? `\
 
 À faire avant le démarrage :
 Lisez attentivement le règlement intérieur ci-joint. Si vous avez un besoin d'adaptation pédagogique, contactez-nous au plus vite.
+
+${respectSecuriteText()}
 
 Pour toute question, répondez à ce mail.
 

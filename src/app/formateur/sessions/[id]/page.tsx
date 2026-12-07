@@ -6,6 +6,11 @@ import type { PrerequisField } from "@/lib/formation-prerequis";
 import { EVA_STATUS_COLORS, EVA_STATUS_LABELS, EVA_STATUSES, type EvaStatus } from "@/lib/appConfig-types";
 import { apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
 import { SessionNav, InfoItem } from "@/app/formateur/_components/FormateurNav";
+import {
+  RAPPEL_ORAL_OUVERTURE,
+  REFERENTE_VIOLENCES,
+  SECOND_CONTACT_VIOLENCES,
+} from "@/lib/prevention-violences";
 
 interface Trainer {
   id: string;
@@ -178,6 +183,8 @@ function FormateurSessionInner({ id }: { id: string }) {
           <SessionSummary trainees={trainees} />
         )}
 
+        <PreventionViolencesCard />
+
         {/* Stagiaires */}
         <div className="mt-8">
           <h2 className="text-sm font-semibold uppercase tracking-wide mb-3" style={{ color: "#1f2244" }}>
@@ -216,6 +223,48 @@ function FormateurSessionInner({ id }: { id: string }) {
         )}
       </div>
     </div>
+  );
+}
+
+/** Qualiopi ind. 12 : rappel oral d'ouverture + contacts de la référente. */
+function PreventionViolencesCard() {
+  const r = REFERENTE_VIOLENCES;
+  const s = SECOND_CONTACT_VIOLENCES;
+  return (
+    <details className="mt-6 p-5 rounded-xl border group" style={{ borderColor: "#e0e7ff", backgroundColor: "#f0f4ff" }}>
+      <summary className="cursor-pointer list-none flex items-center justify-between gap-3">
+        <span className="text-sm font-semibold uppercase tracking-wide" style={{ color: "#1f2244" }}>
+          Prévention des violences et du harcèlement
+        </span>
+        <span className="text-xs" style={{ color: "#727485" }}>
+          <span className="group-open:hidden">Afficher ▾</span>
+          <span className="hidden group-open:inline">Masquer ▴</span>
+        </span>
+      </summary>
+      <div className="mt-4 space-y-4 text-sm" style={{ color: "#374151" }}>
+        <div>
+          <p className="font-semibold mb-1" style={{ color: "#1f2244" }}>Le premier jour, à l&apos;ouverture</p>
+          <blockquote className="pl-3 border-l-4 italic" style={{ borderColor: "#1f2244" }}>
+            {RAPPEL_ORAL_OUVERTURE}
+          </blockquote>
+        </div>
+        <div>
+          <p className="font-semibold mb-1" style={{ color: "#1f2244" }}>Si un fait vous est signalé ou si vous le constatez</p>
+          <ol className="list-decimal pl-5 space-y-1">
+            <li>Faites cesser la situation et mettez les personnes en sécurité. Danger immédiat : 17 ou 112 (114 par SMS).</li>
+            <li>
+              Prévenez la référente le jour même : <strong>{r.nom}</strong>,{" "}
+              <a href={`tel:${r.telephone.replace(/\s/g, "")}`} className="underline">{r.telephone}</a>,{" "}
+              <a href={`mailto:${r.email}`} className="underline">{r.email}</a>.
+            </li>
+            <li>
+              Si cela la concerne : <strong>{s.nom}</strong>,{" "}
+              <a href={`mailto:${s.email}`} className="underline">{s.email}</a>.
+            </li>
+          </ol>
+        </div>
+      </div>
+    </details>
   );
 }
 
