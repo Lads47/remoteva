@@ -203,6 +203,7 @@ export default function FormationsDashboardPage() {
           label="Réclamations ouvertes"
           value={loading ? "…" : String(stats?.complaints.open ?? 0)}
           color={stats && stats.complaints.overdue > 0 ? "#991b1b" : "#92400e"}
+          href="/admin/reclamations"
           hint={
             stats && stats.complaints.overdue > 0
               ? `⚠ ${stats.complaints.overdue} en retard (> 30j)`
@@ -230,53 +231,9 @@ export default function FormationsDashboardPage() {
         </div>
       )}
 
-      {/* === Grille d'accès rapide (visible dès le scroll initial) === */}
-      <h2 className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "#727485" }}>
-        Gérer
-      </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-        <AccessCard
-          href="/admin/formations/catalogue"
-          icon="📚"
-          title="Catalogue des formations"
-          description="Créer, modifier les formations. Configurer pré-requis, grilles d'évaluation, questionnaires d'évaluation."
-        />
-        <AccessCard
-          href="/admin/formations/sessions"
-          icon="📅"
-          title="Sessions"
-          description="Toutes les sessions de formation, leur statut, et le suivi des stagiaires inscrits."
-        />
-        <AccessCard
-          href="/admin/formations/trainers"
-          icon="👤"
-          title="Formateurs"
-          description="Gérer les formateurs, leurs accès à l'espace formateur (magic links)."
-        />
-        <AccessCard
-          href="/admin/formations/parametres-communs"
-          icon="⚙"
-          title="Paramètres communs"
-          description="Intégration Sellsy · Templates Drive · Questionnaires d'évaluation (chaud / froid / formateur)."
-        />
-        <AccessCard
-          href="/admin/reclamations"
-          icon="⚠"
-          title="Réclamations"
-          description="Suivi des réclamations stagiaires & bénéficiaires (Qualiopi indicateur 32)."
-          badge={
-            stats && stats.complaints.open > 0
-              ? { label: `${stats.complaints.open} ouverte${stats.complaints.open > 1 ? "s" : ""}`, color: stats.complaints.overdue > 0 ? "#991b1b" : "#92400e" }
-              : undefined
-          }
-        />
-        <AccessCard
-          href="/admin/formations/finances"
-          icon="💶"
-          title="Finances par session"
-          description="CA HT, coûts de sous-traitance et marge brute par session. Vue YTD + détail."
-        />
-      </div>
+      {/* Navigation entre sous-sections : désormais via la barre d'onglets
+          persistante (voir layout.tsx). L'ancienne grille « Gérer » a été
+          retirée — redondante avec les onglets. */}
 
       {/* === Indicateurs Qualiopi (pliable, replié par défaut) === */}
       <QualiopiDashboard
@@ -298,20 +255,29 @@ function StatCard({
   value,
   color,
   hint,
+  href,
 }: {
   label: string;
   value: string;
   color?: string;
   hint?: string;
+  href?: string;
 }) {
-  return (
-    <div className="p-4 rounded-xl border" style={{ borderColor: "#e5e7eb", backgroundColor: "white" }}>
+  const inner = (
+    <>
       <div className="text-xs font-jetbrains" style={{ color: "#727485" }}>{label}</div>
       <div className="text-2xl font-bold mt-1" style={{ color: color || "#1f2244" }}>{value}</div>
       {hint && (
         <div className="text-xs font-jetbrains mt-1" style={{ color: "#991b1b" }}>{hint}</div>
       )}
-    </div>
+    </>
+  );
+  const className = `p-4 rounded-xl block${href ? " hover:shadow-md transition-shadow cursor-pointer" : ""}`;
+  const style = { backgroundColor: "#f8fafc", border: "0.5px solid #e5e7eb" };
+  return href ? (
+    <Link href={href} className={className} style={style}>{inner}</Link>
+  ) : (
+    <div className={className} style={style}>{inner}</div>
   );
 }
 
@@ -1112,52 +1078,3 @@ function npsColor(score: number | null): string | undefined {
   return "#991b1b";
 }
 
-function AccessCard({
-  href,
-  icon,
-  title,
-  description,
-  badge,
-  external,
-}: {
-  href: string;
-  icon: string;
-  title: string;
-  description: string;
-  badge?: { label: string; color: string };
-  external?: boolean;
-}) {
-  const content = (
-    <>
-      <div className="flex items-start justify-between gap-2">
-        <div className="text-3xl">{icon}</div>
-        {badge && (
-          <span
-            className="text-xs font-jetbrains px-2 py-0.5 rounded-full"
-            style={{ backgroundColor: "#fef3c7", color: badge.color }}
-          >
-            {badge.label}
-          </span>
-        )}
-      </div>
-      <h3 className="font-semibold text-base mt-2" style={{ color: "#1f2244" }}>
-        {title}
-        {external && <span className="ml-1 text-xs" style={{ color: "#9ca3af" }}>↗</span>}
-      </h3>
-      <p className="text-xs font-jetbrains mt-1" style={{ color: "#727485" }}>
-        {description}
-      </p>
-    </>
-  );
-  const className = "p-5 rounded-xl border hover:shadow-md transition-shadow cursor-pointer block";
-  const style = { borderColor: "#e5e7eb", backgroundColor: "white" };
-  return external ? (
-    <a href={href} target="_blank" rel="noreferrer" className={className} style={style}>
-      {content}
-    </a>
-  ) : (
-    <Link href={href} className={className} style={style}>
-      {content}
-    </Link>
-  );
-}
