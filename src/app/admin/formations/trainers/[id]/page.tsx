@@ -135,15 +135,7 @@ export default function TrainerDetailPage({
 
   return (
     <div>
-      <Link
-        href="/admin/formations/trainers"
-        className="text-xs font-jetbrains underline"
-        style={{ color: "#727485" }}
-      >
-        ← Formateurs
-      </Link>
-
-      <div className="mt-2 mb-6 flex items-start justify-between flex-wrap gap-3">
+      <div className="mb-6 flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
             {trainer.prenom} {trainer.nom}

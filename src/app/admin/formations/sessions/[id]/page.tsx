@@ -180,10 +180,7 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
   return (
     <div>
       <div className="mb-8">
-        <Link href="/admin/formations/sessions" className="text-xs font-jetbrains underline" style={{ color: "#727485" }}>
-          ← Toutes les sessions
-        </Link>
-        <div className="flex items-center gap-3 flex-wrap mt-2">
+        <div className="flex items-center gap-3 flex-wrap">
           <span className="px-2 py-0.5 rounded text-xs font-jetbrains" style={{ backgroundColor: "#1f2244", color: "white" }}>
             {session.code}
           </span>

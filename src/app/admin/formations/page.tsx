@@ -305,7 +305,9 @@ function QualiopiDashboard({
   bpfSheetInfo: BpfSheetInfo | null;
   qualiopiLinks: QualiopiLinks | null;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  // Déroulé par défaut : les indicateurs Qualiopi sont la substance du tableau
+  // de bord (on peut toujours replier via l'en-tête).
+  const [expanded, setExpanded] = useState(true);
   const yearOptions = stats?.availableYears ?? [currentYear];
 
   // Mini-résumé visible quand replié — donne envie de cliquer si une métrique

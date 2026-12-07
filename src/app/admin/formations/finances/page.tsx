@@ -100,14 +100,7 @@ export default function FinancesPage() {
 
   return (
     <div>
-      <Link
-        href="/admin/formations"
-        className="text-xs font-jetbrains underline"
-        style={{ color: "#727485" }}
-      >
-        ← Tableau de bord
-      </Link>
-      <div className="flex justify-between items-start mt-2 mb-6 flex-wrap gap-3">
+      <div className="flex justify-between items-start mb-6 flex-wrap gap-3">
         <div>
           <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
             Finances par session

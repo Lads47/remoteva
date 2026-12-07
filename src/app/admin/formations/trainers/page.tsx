@@ -238,10 +238,7 @@ export default function TrainersPage() {
 
   return (
     <div>
-      <Link href="/admin/formations" className="text-xs font-jetbrains underline" style={{ color: "#727485" }}>
-        ← Tableau de bord
-      </Link>
-      <div className="flex justify-between items-center mt-2 mb-8">
+      <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
             Formateurs

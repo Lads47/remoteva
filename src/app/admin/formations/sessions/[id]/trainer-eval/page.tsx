@@ -7,7 +7,6 @@
 //   - Réponses du formateur question par question
 
 import { use, useEffect, useState } from "react";
-import Link from "next/link";
 import { apiFetch, apiErrorMessage } from "@/lib/api-client";
 
 type QuestionType =
@@ -114,10 +113,7 @@ export default function TrainerEvalSessionAdminPage({ params }: { params: Promis
 
   return (
     <div>
-      <Link href={`/admin/formations/sessions/${id}`} className="text-xs font-jetbrains underline" style={{ color: "#727485" }}>
-        ← Retour à la session
-      </Link>
-      <h1 className="text-3xl font-bold mt-2 mb-1" style={{ color: "#1f2244" }}>
+      <h1 className="text-3xl font-bold mb-1" style={{ color: "#1f2244" }}>
         Fiche satisfaction formateur
       </h1>
       <p className="text-sm font-jetbrains mb-6" style={{ color: "#727485" }}>

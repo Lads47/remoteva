@@ -125,14 +125,7 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
   return (
     <div>
       <div className="mb-6">
-        <Link
-          href={`/admin/formations/trainees/${id}`}
-          className="text-xs font-jetbrains underline"
-          style={{ color: "#727485" }}
-        >
-          ← Fiche stagiaire
-        </Link>
-        <h1 className="text-3xl font-bold mt-2" style={{ color: "#1f2244" }}>
+        <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
           Modifier · {trainee.prenom} {trainee.nom}
         </h1>
         <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>

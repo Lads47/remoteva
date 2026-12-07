@@ -220,10 +220,7 @@ export default function EvaluationGridEditorPage({ params }: { params: Promise<{
   return (
     <div>
       <div className="mb-6">
-        <Link href="/admin/formations/catalogue" className="text-xs font-jetbrains underline" style={{ color: "#727485" }}>
-          ← Catalogue
-        </Link>
-        <div className="flex items-center gap-3 flex-wrap mt-2">
+        <div className="flex items-center gap-3 flex-wrap">
           <span className="px-2 py-0.5 rounded text-xs font-jetbrains" style={{ backgroundColor: "#1f2244", color: "white" }}>
             {formation.code}
           </span>

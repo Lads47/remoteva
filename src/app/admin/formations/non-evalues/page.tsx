@@ -63,14 +63,7 @@ export default function NonEvaluesPage() {
 
   return (
     <div>
-      <Link
-        href="/admin/formations"
-        className="text-xs font-jetbrains underline"
-        style={{ color: "#727485" }}
-      >
-        ← Tableau de bord
-      </Link>
-      <h1 className="text-3xl font-bold mt-2" style={{ color: "#1f2244" }}>
+      <h1 className="text-3xl font-bold" style={{ color: "#1f2244" }}>
         Stagiaires non évalués
       </h1>
       <p className="text-sm mt-1 font-jetbrains" style={{ color: "#727485" }}>
