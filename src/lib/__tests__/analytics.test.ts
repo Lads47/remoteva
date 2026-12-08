@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const prismaMock = vi.hoisted(() => ({
   session: { findMany: vi.fn() },
   trainee: { findMany: vi.fn() },
+  formation: { findUnique: vi.fn() },
 }));
 
 vi.mock("@/lib/db", () => ({ default: prismaMock, prisma: prismaMock }));
@@ -10,6 +11,7 @@ vi.mock("@/lib/complaint", () => ({ getComplaintStats: vi.fn() }));
 
 import {
   getActivityStats,
+  getFormationPublicResults,
   getPedagogyStats,
   getSatisfactionChaudStats,
 } from "@/lib/analytics";
@@ -17,6 +19,7 @@ import {
 beforeEach(() => {
   prismaMock.session.findMany.mockReset();
   prismaMock.trainee.findMany.mockReset();
+  prismaMock.formation.findUnique.mockReset();
 });
 
 // === Activité ===
@@ -300,5 +303,79 @@ describe("BPF : stagiaires réellement formés", () => {
     const bpf = await getBpfStats(2026);
     expect(bpf.totalCaHt).toBe(2100);
     expect(bpf.byFormation[0].ca).toBe(2100);
+  });
+});
+
+// === Résultats publics (site) : méthode de calcul, Qualiopi V10 ind. 2 ===
+
+describe("getFormationPublicResults", () => {
+  const trainee = (notes: string[]) => ({
+    objectifsAtteintsOverride: null,
+    exerciseEvaluations: notes.map((globalNote, i) => ({ globalNote, exerciseId: `e${i + 1}` })),
+  });
+  const response = (nps: string | null, likert: string[]) => ({
+    answers: [
+      ...(nps === null ? [] : [{ questionName: "recommandation_nps", value: nps }]),
+      ...likert.map((value) => ({ questionName: "satisfaction_globale", value })),
+    ],
+  });
+  const formation = { evaluationExercises: [{ id: "e1" }, { id: "e2" }] };
+
+  it("renvoie la période couverte et le nombre de répondants de chaque chiffre", async () => {
+    prismaMock.formation.findUnique.mockResolvedValue({ id: "f1", code: "vMixV1", nomLong: "vMix", active: true });
+    prismaMock.session.findMany.mockResolvedValue([
+      {
+        dateDebut: new Date("2027-03-01T08:00:00Z"),
+        dateFin: new Date("2027-03-05T16:00:00Z"),
+        _count: { trainees: 3 },
+        satisfactionResponses: [response("10", ["5"]), response("9", ["4"])],
+        trainees: [trainee(["acquis", "acquis"]), trainee(["acquis", "en_cours"]), trainee([])],
+        formation,
+      },
+      {
+        dateDebut: new Date("2027-01-11T08:00:00Z"),
+        dateFin: new Date("2027-01-15T16:00:00Z"),
+        _count: { trainees: 2 },
+        satisfactionResponses: [response(null, ["3"]), response("4", ["5"])],
+        trainees: [trainee(["acquis", "acquis"]), trainee(["non_acquis", "non_acquis"])],
+        formation,
+      },
+    ]);
+
+    const r = await getFormationPublicResults("vMixV1");
+
+    expect(r?.hasEnoughData).toBe(true);
+    expect(r?.traineesAccueillisTotal).toBe(5);
+    expect(r?.periodStart).toBe("2027-01-11T08:00:00.000Z");
+    expect(r?.periodEnd).toBe("2027-03-05T16:00:00.000Z");
+    expect(r?.satisfactionRespondents).toBe(4);
+    expect(r?.responseRate).toBe(80); // 4 questionnaires / 5 stagiaires
+    expect(r?.npsRespondents).toBe(3); // un questionnaire sans réponse NPS
+    expect(r?.npsScore).toBe(33); // 2 promoteurs, 1 détracteur sur 3
+    expect(r?.objectifsEvaluated).toBe(4); // le stagiaire sans note est exclu
+    expect(r?.objectifsAtteintsRate).toBe(50); // 2 atteints sur 4 évalués
+  });
+
+  it("ne publie ni période ni effectifs sous 5 stagiaires", async () => {
+    prismaMock.formation.findUnique.mockResolvedValue({ id: "f1", code: "IAN1", nomLong: "IA", active: true });
+    prismaMock.session.findMany.mockResolvedValue([
+      {
+        dateDebut: new Date("2027-02-01T08:00:00Z"),
+        dateFin: new Date("2027-02-01T16:00:00Z"),
+        _count: { trainees: 2 },
+        satisfactionResponses: [response("10", ["5"])],
+        trainees: [trainee(["acquis", "acquis"]), trainee(["acquis", "acquis"])],
+        formation,
+      },
+    ]);
+
+    const r = await getFormationPublicResults("IAN1");
+
+    expect(r?.hasEnoughData).toBe(false);
+    expect(r?.periodStart).toBeNull();
+    expect(r?.periodEnd).toBeNull();
+    expect(r?.satisfactionRespondents).toBe(0);
+    expect(r?.npsRespondents).toBe(0);
+    expect(r?.objectifsEvaluated).toBe(0);
   });
 });

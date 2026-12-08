@@ -644,6 +644,13 @@ export interface FormationPublicResults {
   objectifsAtteintsRate: number;         // 0..100 — sur les évalués uniquement
   responseRate: number;                  // 0..100 — éval à chaud
   lastUpdated: string;                   // ISO timestamp
+  // Méthode de calcul publiée sous les chiffres (Qualiopi V10, ind. 2 :
+  // période couverte, source et nombre de répondants pour chaque chiffre).
+  periodStart: string | null;            // ISO — début de la 1re session prise en compte
+  periodEnd: string | null;              // ISO — fin de la dernière session prise en compte
+  satisfactionRespondents: number;       // questionnaires à chaud remplis
+  npsRespondents: number;                // réponses valides à la question NPS
+  objectifsEvaluated: number;            // stagiaires évalués (base du taux d'objectifs atteints)
 }
 
 export async function getFormationPublicResults(code: string): Promise<FormationPublicResults | null> {
@@ -665,6 +672,8 @@ export async function getFormationPublicResults(code: string): Promise<Formation
       dateFin: { lte: now },
     },
     select: {
+      dateDebut: true,
+      dateFin: true,
       // Exclut les stagiaires de test des résultats publics (indicateur Qualiopi 1).
       _count: { select: { trainees: { where: { isTest: false } } } },
       satisfactionResponses: {
@@ -744,6 +753,13 @@ export async function getFormationPublicResults(code: string): Promise<Formation
   const evalues = atteints + partiellement + nonAtteints;
   const hasEnoughData = traineesTotal >= MIN_TRAINEES_FOR_PUBLIC;
 
+  let periodStart: Date | null = null;
+  let periodEnd: Date | null = null;
+  for (const s of sessions) {
+    if (!periodStart || s.dateDebut < periodStart) periodStart = s.dateDebut;
+    if (!periodEnd || s.dateFin > periodEnd) periodEnd = s.dateFin;
+  }
+
   return {
     code: formation.code,
     nomLong: formation.nomLong,
@@ -762,6 +778,11 @@ export async function getFormationPublicResults(code: string): Promise<Formation
         ? Math.round((submittedTotal / invitedTotal) * 100)
         : 0,
     lastUpdated: now.toISOString(),
+    periodStart: hasEnoughData && periodStart ? periodStart.toISOString() : null,
+    periodEnd: hasEnoughData && periodEnd ? periodEnd.toISOString() : null,
+    satisfactionRespondents: hasEnoughData ? submittedTotal : 0,
+    npsRespondents: hasEnoughData ? npsValues.length : 0,
+    objectifsEvaluated: hasEnoughData ? evalues : 0,
   };
 }
 
