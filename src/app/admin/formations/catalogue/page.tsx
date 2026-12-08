@@ -396,8 +396,8 @@ export default function FormationsPage() {
               />
             </Field>
             <Field
-              label="Programme détaillé de la formation (PDF Drive)"
-              hint="ID Google Drive du PDF du programme pédagogique, joint automatiquement au mail de devis envoyé au stagiaire."
+              label="Programme détaillé de la formation (Google Doc)"
+              hint="ID du Google Doc du programme pédagogique : EVA le convertit en PDF et le joint au mail de devis envoyé au stagiaire, toujours à jour. Un ID de PDF Drive fonctionne aussi, mais il faut alors refaire le PDF à chaque modification."
               full
             >
               <input
