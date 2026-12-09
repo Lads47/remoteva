@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { getComplaintStats } from "@/lib/complaint";
 import { countNonEvalues } from "@/lib/trainee-non-evalues";
+import { listBlockedTrainees, MAX_RELANCES } from "@/lib/trainee-relance";
 
 export async function GET() {
   try {
@@ -23,7 +24,7 @@ export async function GET() {
       sessionsEnCours,
       stagiairesAnnee,
       complaintStats,
-      pendingTrainees,
+      blockedTrainees,
       nonEvaluesCount,
     ] = await Promise.all([
       prisma.formation.count({ where: { active: true } }),
@@ -45,14 +46,9 @@ export async function GET() {
       }),
       getComplaintStats(now.getFullYear()),
       // Stagiaires "bloqués" : statut intermédiaire (devis_envoye / convention_envoyee)
-      // depuis plus de 14 jours sans avancer
-      prisma.trainee.count({
-        where: {
-          status: { in: ["devis_envoye", "convention_envoyee"] },
-          updatedAt: { lte: new Date(now.getTime() - 14 * 24 * 3600 * 1000) },
-          isTest: false,
-        },
-      }),
+      // depuis plus de 14 jours sans avancer. La liste sert à l'alerte, qui
+      // renvoie vers chaque fiche et chaque session.
+      listBlockedTrainees(now),
       countNonEvalues(),
     ]);
 
@@ -62,7 +58,9 @@ export async function GET() {
       sessionsAVenir,
       sessionsEnCours,
       stagiairesAnnee,
-      pendingTrainees,
+      pendingTrainees: blockedTrainees.length,
+      blockedTrainees,
+      relancesMax: MAX_RELANCES,
       nonEvalues: nonEvaluesCount,
       complaints: {
         total: complaintStats.total,

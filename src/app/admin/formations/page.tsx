@@ -16,6 +16,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch, isAbortError } from "@/lib/api-client";
 import { VEILLE_TYPES, fmtVeilleDate, staleVeilleTypes, type VeilleSummary, type VeilleType } from "@/lib/veille";
+import { EVA_STATUS_LABELS } from "@/lib/appConfig-types";
+import type { BlockedTrainee } from "@/lib/trainee-relance";
 
 interface DashboardStats {
   year: number;
@@ -24,6 +26,8 @@ interface DashboardStats {
   sessionsEnCours: number;
   stagiairesAnnee: number;
   pendingTrainees: number;
+  blockedTrainees: BlockedTrainee[];
+  relancesMax: number;
   nonEvalues: number;
   complaints: {
     total: number;
@@ -218,13 +222,29 @@ export default function FormationsDashboardPage() {
         />
       </div>
 
-      {/* Alerte stagiaires bloqués */}
-      {stats && stats.pendingTrainees > 0 && (
+      {/* Alerte stagiaires bloqués : un lien par stagiaire et par session */}
+      {stats && stats.blockedTrainees.length > 0 && (
         <div className="mb-3 p-3 rounded-lg text-sm" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
-          ⚠ <strong>{stats.pendingTrainees} stagiaire{stats.pendingTrainees > 1 ? "s" : ""} bloqué{stats.pendingTrainees > 1 ? "s" : ""}</strong>
-          {" "}en statut intermédiaire (devis ou convention envoyée) depuis plus de 14 jours.
-          {" "}<Link href="/admin/formations/sessions" className="underline">Voir les sessions →</Link>
-          {" "}<span style={{ color: "#92400e", opacity: 0.6 }}>· relance auto quotidienne activée (max 2)</span>
+          <p>
+            ⚠ <strong>{stats.blockedTrainees.length} stagiaire{stats.blockedTrainees.length > 1 ? "s" : ""} bloqué{stats.blockedTrainees.length > 1 ? "s" : ""}</strong>
+            {" "}en statut intermédiaire (devis ou convention envoyée) depuis plus de 14 jours.
+          </p>
+          <ul className="mt-2 space-y-1">
+            {stats.blockedTrainees.map((t) => (
+              <li key={t.id}>
+                <Link href={`/admin/formations/trainees/${t.id}`} className="font-semibold underline">
+                  {t.prenom} {t.nom}
+                </Link>
+                {" "}· {EVA_STATUS_LABELS[t.status]} depuis {t.joursBloque} jours
+                {" "}· session{" "}
+                <Link href={`/admin/formations/sessions/${t.sessionId}`} className="underline">
+                  {t.sessionCode}
+                </Link>
+                {" "}(début le {fmtDateCourte(t.sessionDateDebut)})
+                {" "}<span style={{ opacity: 0.75 }}>· {relanceAutoTexte(t, stats.relancesMax)}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -1100,6 +1120,19 @@ function NpsDial({
 }
 
 // === Helpers couleur (codes Qualiopi : vert/orange/rouge selon seuils) ===
+
+function fmtDateCourte(iso: string): string {
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// État des relances automatiques d'un stagiaire bloqué, pour savoir s'il faut
+// reprendre la main.
+function relanceAutoTexte(t: BlockedTrainee, max: number): string {
+  if (t.relanceAuto === "session_commencee") return "session commencée : plus de relance auto";
+  if (t.relanceAuto === "terminee") return `${t.relancesEnvoyees} relances auto envoyées sur ${max} : à relancer vous-même`;
+  if (t.relancesEnvoyees === 0) return "relance auto prévue";
+  return `${t.relancesEnvoyees} relance auto envoyée sur ${max}`;
+}
 
 function formatRate(r: number): string {
   return `${Math.round(r * 100)} %`;
