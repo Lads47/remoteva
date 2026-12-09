@@ -293,6 +293,10 @@ model Trainee {
   kairosId                 String   @default("") @map("kairos_id")             // N° dossier Kairos (AIF, France Travail)
   statutDossierFinancement String   @default("") @map("statut_dossier_financement")
   montantHT                Float?   @map("montant_ht")
+  // Contact chez le financeur (conseiller OPCO / AFDAS / France Travail qui suit
+  // le dossier). Destinataire de l'enquête de satisfaction financeur (Qualiopi
+  // ind. 30), envoyée avec l'éval à froid. Vide = financeur non sollicité.
+  financeurEmail           String   @default("") @map("financeur_email")
 
   // PSH / Adaptations
   psh                      Boolean  @default(false)
@@ -309,6 +313,11 @@ model Trainee {
   // manuel ici (cas où les grilles ne reflètent pas la situation réelle).
   // Valeurs : "" (auto) | "atteints" | "partiellement_atteints" | "non_atteints"
   objectifsAtteintsOverride String  @default("") @map("objectifs_atteints_override")
+
+  // Suivi des heures non réalisées (Qualiopi V10, ind. 32) : motif des absences
+  // ou du départ anticipé, et suite donnée (rattrapage, report, relance…).
+  // Les heures elles-mêmes se déduisent de l'émargement.
+  motifHeuresNonRealisees  String   @default("") @map("motif_heures_non_realisees")
 
   // Sellsy
   sellsyCompanyId          Int?     @map("sellsy_company_id")
@@ -748,20 +757,23 @@ model ColdEvalAnswer {
   @@index([responseId])
 }
 
-// === SATISFACTION COMMANDITAIRE / ENTREPRISE (Qualiopi indicateur 2) ===
+// === SATISFACTION DES PARTIES PRENANTES : ENTREPRISE ET FINANCEUR ===
 //
-// Recueil des appréciations de l'entreprise commanditaire (le référent qui a
-// inscrit ses salariés). 1 enquête par entreprise (référent) et par session,
-// envoyée en même temps que l'éval à froid stagiaire (même délai), avec
-// relances J+7 / J+14. Pattern identique à ColdEvalResponse mais le
-// destinataire est un contact entreprise (email dénormalisé), pas un Trainee.
+// kind = "entreprise" : l'entreprise commanditaire (le référent qui a inscrit
+// ses salariés). kind = "financeur" : le contact chez le financeur (OPCO,
+// AFDAS, France Travail), Qualiopi ind. 30. 1 enquête par contact, par type et
+// par session, envoyée en même temps que l'éval à froid stagiaire (même délai),
+// avec relances J+7 / J+14. Pattern identique à ColdEvalResponse mais le
+// destinataire est un contact externe (email dénormalisé), pas un Trainee.
 
 model SponsorEvalResponse {
   id                String    @id @default(cuid())
   sessionId         String    @map("session_id")
-  companyName       String    @default("") @map("company_name")   // Raison sociale (dénormalisée)
+  kind              String    @default("entreprise")              // entreprise | financeur
+  companyName       String    @default("") @map("company_name")   // Raison sociale, ou nom du financeur (dénormalisé)
   contactEmail      String    @map("contact_email")                // E-mail du référent commanditaire
   contactName       String    @default("") @map("contact_name")    // Nom du référent (si connu)
+  reference         String    @default("")                        // Financeur : stagiaires et n° de dossier concernés
   magicToken        String    @unique @map("magic_token")
   questionsSnapshot String    @map("questions_snapshot")
   invitedAt         DateTime  @default(now()) @map("invited_at")
@@ -773,7 +785,7 @@ model SponsorEvalResponse {
   answers SponsorEvalAnswer[]
 
   @@map("sponsor_eval_responses")
-  @@unique([sessionId, contactEmail])
+  @@unique([sessionId, kind, contactEmail])
   @@index([sessionId])
   @@index([magicToken])
   @@index([submittedAt])

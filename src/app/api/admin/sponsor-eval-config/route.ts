@@ -1,11 +1,13 @@
-// API admin : configuration des questions de satisfaction commanditaire/entreprise.
+// API admin : configuration des questions de satisfaction entreprise ou
+// financeur (?kind=entreprise|financeur, entreprise par défaut).
 // Jumeau de /api/admin/cold-eval-config.
 
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import {
-  SPONSOR_EVAL_DEFAULT_QUESTIONS,
+  defaultPartyEvalQuestions,
   getGlobalSponsorEvalQuestions,
+  parsePartyKind,
   setGlobalSponsorEvalQuestions,
 } from "@/lib/sponsor-eval";
 import type { SatisfactionQuestion } from "@/lib/satisfaction";
@@ -45,12 +47,13 @@ function validateQuestion(q: unknown): SatisfactionQuestion | null {
   };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const authError = await requireAuth();
   if (authError) return authError;
   try {
-    const questions = await getGlobalSponsorEvalQuestions();
-    return NextResponse.json({ questions, defaults: SPONSOR_EVAL_DEFAULT_QUESTIONS });
+    const kind = parsePartyKind(request.nextUrl.searchParams.get("kind"));
+    const questions = await getGlobalSponsorEvalQuestions(kind);
+    return NextResponse.json({ questions, defaults: defaultPartyEvalQuestions(kind) });
   } catch (error) {
     console.error("[/api/admin/sponsor-eval-config] GET error:", error);
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
@@ -84,7 +87,7 @@ export async function PUT(request: NextRequest) {
       }
       names.add(q.name);
     }
-    await setGlobalSponsorEvalQuestions(validated);
+    await setGlobalSponsorEvalQuestions(validated, parsePartyKind(request.nextUrl.searchParams.get("kind")));
     return NextResponse.json({ success: true, questions: validated });
   } catch (error) {
     console.error("[/api/admin/sponsor-eval-config] PUT error:", error);

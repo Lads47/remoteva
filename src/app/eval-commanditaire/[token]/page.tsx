@@ -1,8 +1,10 @@
 "use client";
 
-// Formulaire public de satisfaction commanditaire/entreprise (Qualiopi ind. 2),
-// identifié via magic-token. Décalque du formulaire d'éval à froid, adressé au
-// référent de l'entreprise qui a inscrit ses salariés.
+// Formulaire public de satisfaction partie prenante, identifié via magic-token.
+// Décalque du formulaire d'éval à froid, adressé soit au référent de
+// l'entreprise qui a inscrit ses salariés (kind = entreprise), soit au contact
+// chez le financeur : OPCO, AFDAS, France Travail (kind = financeur,
+// Qualiopi V10 ind. 30).
 
 import { use, useEffect, useState } from "react";
 import { ApiError, apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
@@ -29,9 +31,10 @@ interface Question {
 }
 
 interface SponsorEvalData {
+  kind?: "entreprise" | "financeur";
   session: { id: string; code: string; dateDebut: string; dateFin: string };
   formation: { nomLong: string };
-  contact: { companyName: string; contactName: string };
+  contact: { companyName: string; contactName: string; reference?: string };
   questions: Question[];
   alreadySubmitted: boolean;
 }
@@ -152,7 +155,9 @@ export default function PublicSponsorEvalPage({ params }: { params: Promise<{ to
           </h1>
           <p className="mt-3 text-sm font-jetbrains" style={{ color: "#727485" }}>
             {done
-              ? "Votre appréciation en tant qu'entreprise nous aide à améliorer la qualité de nos formations."
+              ? data.kind === "financeur"
+                ? "Votre appréciation de financeur nous aide à améliorer la qualité de nos formations."
+                : "Votre appréciation en tant qu'entreprise nous aide à améliorer la qualité de nos formations."
               : "Vous avez déjà répondu à ce questionnaire. Merci !"}
           </p>
         </div>
@@ -160,7 +165,9 @@ export default function PublicSponsorEvalPage({ params }: { params: Promise<{ to
     );
   }
 
-  const greeting = data.contact.contactName?.trim() || data.contact.companyName?.trim() || "";
+  const isFinanceur = data.kind === "financeur";
+  const greeting = isFinanceur ? "" : data.contact.contactName?.trim() || data.contact.companyName?.trim() || "";
+  const reference = data.contact.reference?.trim() || "";
   const sections = splitIntoSections(data.questions);
   const totalSections = sections.length;
   let cumulativeIndex = 0;
@@ -170,7 +177,7 @@ export default function PublicSponsorEvalPage({ params }: { params: Promise<{ to
       <div className="max-w-2xl mx-auto">
         <div className="mb-8 text-center">
           <p className="text-xs uppercase tracking-widest font-jetbrains" style={{ color: "#7dcef5" }}>
-            Satisfaction entreprise · ≈ 3 minutes
+            {isFinanceur ? "Satisfaction financeur · ≈ 2 minutes" : "Satisfaction entreprise · ≈ 3 minutes"}
           </p>
           <h1 className="mt-2 text-3xl sm:text-4xl font-bold" style={{ color: "#1f2244" }}>
             {data.formation.nomLong}
@@ -181,12 +188,21 @@ export default function PublicSponsorEvalPage({ params }: { params: Promise<{ to
         </div>
 
         <div className="mb-6 p-4 rounded-xl border flex items-start gap-3" style={{ borderColor: "#bae6fd", backgroundColor: "#f0f9ff" }}>
-          <span className="text-xl mt-0.5">🏢</span>
-          <p className="text-sm font-jetbrains" style={{ color: "#075985" }}>
-            <strong>Bonjour{greeting ? ` ${greeting}` : ""}</strong>, en tant qu&apos;entreprise ayant inscrit
-            un ou plusieurs salariés, votre retour sur cette formation (organisation, adéquation à vos besoins,
-            impact) nous aide à progresser. Ce questionnaire prend ≈ 3 minutes.
-          </p>
+          <span className="text-xl mt-0.5">{isFinanceur ? "🏦" : "🏢"}</span>
+          {isFinanceur ? (
+            <p className="text-sm font-jetbrains" style={{ color: "#075985" }}>
+              <strong>Bonjour</strong>, vous avez financé cette formation
+              {reference ? <> pour <strong>{reference}</strong></> : null}. Votre appréciation sur le suivi du
+              dossier, les pièces transmises et l&apos;adéquation de la formation nous aide à progresser. Ce
+              questionnaire prend ≈ 2 minutes.
+            </p>
+          ) : (
+            <p className="text-sm font-jetbrains" style={{ color: "#075985" }}>
+              <strong>Bonjour{greeting ? ` ${greeting}` : ""}</strong>, en tant qu&apos;entreprise ayant inscrit
+              un ou plusieurs salariés, votre retour sur cette formation (organisation, adéquation à vos besoins,
+              impact) nous aide à progresser. Ce questionnaire prend ≈ 3 minutes.
+            </p>
+          )}
         </div>
 
         {error && (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { PrerequisField } from "@/lib/formation-prerequis";
 import TraineeStatusDropdown from "@/components/TraineeStatusDropdown";
 import { apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
+import { hasFinanceurExterne } from "@/lib/financeur";
 
 interface TraineeEvent {
   id: string;
@@ -43,6 +44,8 @@ interface TraineeDetail {
   statutActuel: string;
   modeFinancement: string;
   opcoDetecte: string;
+  financeurEmail?: string;
+  motifHeuresNonRealisees?: string;
   psh: boolean;
   besoinsAdaptation: string;
   isTest: boolean;
@@ -829,6 +832,13 @@ export default function TraineeDetailPage({ params }: { params: Promise<{ id: st
             value={trainee.opcoDetecte && trainee.opcoDetecte !== "GENERIQUE" ? trainee.opcoDetecte : "—"}
             mono
           />
+          {(hasFinanceurExterne(trainee.modeFinancement) || trainee.financeurEmail) && (
+            <Info
+              label="Contact financeur (enquête ind. 30)"
+              value={trainee.financeurEmail || "⚠ À renseigner (Modifier) : sinon le financeur n'est pas sollicité"}
+              full
+            />
+          )}
         </Grid>
       </Section>
 

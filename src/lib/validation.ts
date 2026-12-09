@@ -308,6 +308,11 @@ export const adminUpdateTraineeSchema = z.object({
   statutActuel: z.string().trim().optional(),
   modeFinancement: z.enum(VALID_MODES_FINANCEMENT).optional(),
   kairosId: z.string().trim().optional(),
+  // Contact chez le financeur (OPCO, AFDAS, France Travail) : enquête ind. 30.
+  // Vide autorisé (contact pas encore connu).
+  financeurEmail: z.union([emailSchema, z.literal("")]).optional(),
+  // Motif des heures non réalisées et suite donnée (ind. 32)
+  motifHeuresNonRealisees: z.string().trim().max(1000).optional(),
 
   // Volet entreprise
   raisonSociale: z.string().trim().optional(),

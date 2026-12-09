@@ -33,6 +33,8 @@ import {
 import {
   sendColdEvalInvite,
   sendColdEvalReminder,
+  sendFinanceurEvalInvite,
+  sendFinanceurEvalReminder,
   sendSponsorEvalInvite,
   sendSponsorEvalReminder,
 } from "@/lib/mailer";
@@ -169,7 +171,7 @@ export async function POST(request: NextRequest) {
   }
 
   // ==========================================================================
-  // Satisfaction commanditaire / entreprise (même déclenchement que le froid)
+  // Satisfaction entreprise et financeur (même déclenchement que le froid)
   // ==========================================================================
   let sponsorInvitationsSent = 0;
   let sponsorReminder1Sent = 0;
@@ -183,13 +185,22 @@ export async function POST(request: NextRequest) {
       if (!result) continue;
       for (const inv of result.created) {
         try {
-          const r = await sendSponsorEvalInvite({
-            to: inv.email,
-            companyName: inv.companyName,
-            contactName: inv.contactName,
-            formationNomLong: result.formation.nomLong,
-            surveyUrl: `${base}/eval-commanditaire/${inv.magicToken}`,
-          });
+          const surveyUrl = `${base}/eval-commanditaire/${inv.magicToken}`;
+          const r = inv.kind === "financeur"
+            ? await sendFinanceurEvalInvite({
+                to: inv.email,
+                financeurName: inv.companyName,
+                reference: inv.reference,
+                formationNomLong: result.formation.nomLong,
+                surveyUrl,
+              })
+            : await sendSponsorEvalInvite({
+                to: inv.email,
+                companyName: inv.companyName,
+                contactName: inv.contactName,
+                formationNomLong: result.formation.nomLong,
+                surveyUrl,
+              });
           if (r.success) sponsorInvitationsSent++;
           else errors.push({ context: `sponsor invite ${inv.email}`, error: r.error || "send failed" });
         } catch (err) {
@@ -204,13 +215,22 @@ export async function POST(request: NextRequest) {
   // Passe 5 : relance 1 (J+7)
   for (const r of await findSponsorResponsesDueForReminder1()) {
     try {
-      const resp = await sendSponsorEvalReminder({
-        to: r.email,
-        contactName: r.contactName,
-        formationNomLong: r.formationNomLong,
-        surveyUrl: `${base}/eval-commanditaire/${r.magicToken}`,
-        reminderNumber: 1,
-      });
+      const surveyUrl = `${base}/eval-commanditaire/${r.magicToken}`;
+      const resp = r.kind === "financeur"
+        ? await sendFinanceurEvalReminder({
+            to: r.email,
+            reference: r.reference,
+            formationNomLong: r.formationNomLong,
+            surveyUrl,
+            reminderNumber: 1,
+          })
+        : await sendSponsorEvalReminder({
+            to: r.email,
+            contactName: r.contactName,
+            formationNomLong: r.formationNomLong,
+            surveyUrl,
+            reminderNumber: 1,
+          });
       if (resp.success) { await markSponsorReminderSent(r.id, 1); sponsorReminder1Sent++; }
       else errors.push({ context: `sponsor r1 ${r.email}`, error: resp.error || "send failed" });
     } catch (err) {
@@ -221,13 +241,22 @@ export async function POST(request: NextRequest) {
   // Passe 6 : relance 2 (J+14)
   for (const r of await findSponsorResponsesDueForReminder2()) {
     try {
-      const resp = await sendSponsorEvalReminder({
-        to: r.email,
-        contactName: r.contactName,
-        formationNomLong: r.formationNomLong,
-        surveyUrl: `${base}/eval-commanditaire/${r.magicToken}`,
-        reminderNumber: 2,
-      });
+      const surveyUrl = `${base}/eval-commanditaire/${r.magicToken}`;
+      const resp = r.kind === "financeur"
+        ? await sendFinanceurEvalReminder({
+            to: r.email,
+            reference: r.reference,
+            formationNomLong: r.formationNomLong,
+            surveyUrl,
+            reminderNumber: 2,
+          })
+        : await sendSponsorEvalReminder({
+            to: r.email,
+            contactName: r.contactName,
+            formationNomLong: r.formationNomLong,
+            surveyUrl,
+            reminderNumber: 2,
+          });
       if (resp.success) { await markSponsorReminderSent(r.id, 2); sponsorReminder2Sent++; }
       else errors.push({ context: `sponsor r2 ${r.email}`, error: resp.error || "send failed" });
     } catch (err) {
@@ -237,7 +266,7 @@ export async function POST(request: NextRequest) {
 
   console.log(
     `[cron/send-cold-eval] froid: ${invitationsSent} inv, ${reminder1Sent} r7, ${reminder2Sent} r14 | ` +
-    `commanditaire: ${sponsorInvitationsSent} inv, ${sponsorReminder1Sent} r7, ${sponsorReminder2Sent} r14 | ${errors.length} erreur(s)`
+    `entreprise+financeur: ${sponsorInvitationsSent} inv, ${sponsorReminder1Sent} r7, ${sponsorReminder2Sent} r14 | ${errors.length} erreur(s)`
   );
 
   return NextResponse.json({

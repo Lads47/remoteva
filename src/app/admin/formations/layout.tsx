@@ -41,6 +41,7 @@ function activeSection(pathname: string): string {
   if (first === "finances") return "finances";
   if (first === "veille") return "veille";
   if (first === "non-evalues") return "non-evalues";
+  if (first === "heures-non-realisees") return "dashboard"; // ouverte depuis le tableau de bord
   if (first === "parametres-communs") return "parametres";
   // Tout autre 1er segment = identifiant de formation → config → Catalogue
   return "catalogue";
@@ -51,6 +52,8 @@ const EVAL_LABELS: Record<string, string> = {
   satisfaction: "Satisfaction (à chaud)",
   "trainer-eval": "Éval formateur",
   "sponsor-eval": "Satisfaction entreprise",
+  "financeur-eval": "Satisfaction financeur",
+  "heures-non-realisees": "Heures non réalisées",
 };
 const CONFIG_LABELS: Record<string, string> = {
   prerequis: "Pré-requis",
@@ -65,6 +68,7 @@ const PARAM_LABELS: Record<string, string> = {
   questionnaire: "Éval à chaud",
   "questionnaire-froid": "Éval à froid",
   "questionnaire-entreprise": "Satisfaction entreprise",
+  "questionnaire-financeur": "Satisfaction financeur",
   "eval-formateur": "Éval formateur",
   "qualiopi-liens": "Liens Qualiopi",
 };
@@ -108,6 +112,8 @@ function buildCrumbs(pathname: string): Crumb[] {
     crumbs.push({ label: "Veille" });
   } else if (first === "non-evalues") {
     crumbs.push({ label: "Non évalués" });
+  } else if (first === "heures-non-realisees") {
+    crumbs.push({ label: "Heures non réalisées" });
   } else if (first === "parametres-communs") {
     crumbs.push({ label: "Paramètres", href: `${BASE}/parametres-communs` });
     if (segs[1]) crumbs.push({ label: PARAM_LABELS[segs[1]] ?? "Réglage" });

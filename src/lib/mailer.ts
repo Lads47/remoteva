@@ -1447,6 +1447,129 @@ Les Ateliers du Stream`;
 }
 
 /**
+ * Invitation à l'enquête de satisfaction financeur (Qualiopi V10, indicateur
+ * 30), envoyée au contact chez l'OPCO, l'AFDAS ou France Travail, en même
+ * temps que l'éval à froid stagiaire. `reference` liste les stagiaires et
+ * numéros de dossier concernés, pour que le financeur retrouve le dossier.
+ */
+export async function sendFinanceurEvalInvite(params: {
+  to: string;
+  financeurName?: string;
+  reference?: string;
+  formationNomLong: string;
+  surveyUrl: string;            // /eval-commanditaire/[token]
+  replyTo?: string;
+}): Promise<SendEmailResult> {
+  const replyTo = params.replyTo || process.env.ADMIN_NOTIFY_EMAIL;
+  const ref = (params.reference || "").trim();
+  const safe = {
+    formation: escapeHtml(params.formationNomLong),
+    reference: escapeHtml(ref),
+    url: escapeHtml(params.surveyUrl),
+  };
+  const financeurTxt = params.financeurName?.trim() ? ` (${params.financeurName.trim()})` : "";
+  const html = `<!DOCTYPE html>
+<html lang="fr">
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #1f2244;">
+  <h1 style="font-size: 22px; margin: 0 0 16px;">Votre avis de financeur</h1>
+  <p>Bonjour,</p>
+  <p>Vous avez financé${escapeHtml(financeurTxt)} la formation <strong>${safe.formation}</strong>
+  dispensée par Les Ateliers du Stream${ref ? ` pour : <strong>${safe.reference}</strong>` : ""}.</p>
+  <p>Dans le cadre de notre démarche qualité (Qualiopi), votre appréciation sur <strong>le suivi du dossier,
+  les pièces transmises et l'adéquation de la formation</strong> nous aide à progresser.
+  Le questionnaire prend environ 2 minutes :</p>
+  <p style="text-align: center; margin: 32px 0;">
+    <a href="${safe.url}" style="display: inline-block; background: #1f2244; color: white; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-weight: 600;">
+      Donner mon avis
+    </a>
+  </p>
+  <p style="font-size: 12px; color: #727485;">Lien : <a href="${safe.url}">${safe.url}</a></p>
+  <p>Merci d&apos;avance !<br/>Noémie Marphay<br/><em>Les Ateliers du Stream</em></p>
+  <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;"/>
+  <p style="font-size: 11px; color: #9ca3af;">
+    Vos réponses sont utilisées uniquement pour évaluer la qualité de nos formations, conformément au RGPD.
+  </p>
+</body>
+</html>`;
+  const text = `Bonjour,
+
+Vous avez financé${financeurTxt} la formation ${params.formationNomLong} dispensée par Les Ateliers du Stream${ref ? ` pour : ${ref}` : ""}.
+
+Dans le cadre de notre démarche qualité (Qualiopi), votre appréciation sur le suivi du dossier, les pièces transmises et l'adéquation de la formation nous aide à progresser.
+
+Le questionnaire prend environ 2 minutes :
+${params.surveyUrl}
+
+Merci d'avance !
+Noémie Marphay
+Les Ateliers du Stream`;
+  return sendEmail({
+    to: params.to,
+    subject: `${params.formationNomLong} — votre avis de financeur`,
+    html,
+    text,
+    replyTo,
+  });
+}
+
+/**
+ * Relance (J+7 / J+14) de l'enquête de satisfaction financeur.
+ */
+export async function sendFinanceurEvalReminder(params: {
+  to: string;
+  reference?: string;
+  formationNomLong: string;
+  surveyUrl: string;
+  reminderNumber: 1 | 2;
+  replyTo?: string;
+}): Promise<SendEmailResult> {
+  const replyTo = params.replyTo || process.env.ADMIN_NOTIFY_EMAIL;
+  const ref = (params.reference || "").trim();
+  const safe = {
+    formation: escapeHtml(params.formationNomLong),
+    reference: escapeHtml(ref),
+    url: escapeHtml(params.surveyUrl),
+  };
+  const isLast = params.reminderNumber === 2;
+  const subject = isLast
+    ? `Dernière relance — votre avis de financeur sur ${params.formationNomLong}`
+    : `Petite relance — votre avis de financeur sur ${params.formationNomLong}`;
+  const intro = isLast
+    ? "C&apos;est notre dernier message à ce sujet, nous ne vous solliciterons plus ensuite. "
+    : "Petit rappel : ";
+  const introTxt = isLast
+    ? "C'est notre dernier message à ce sujet, nous ne vous solliciterons plus ensuite. "
+    : "Petit rappel : ";
+  const html = `<!DOCTYPE html>
+<html lang="fr">
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #1f2244;">
+  <h1 style="font-size: 22px; margin: 0 0 16px;">Votre avis nous manque</h1>
+  <p>Bonjour,</p>
+  <p>${intro}nous serions ravis de recueillir votre appréciation de financeur sur la formation
+  <strong>${safe.formation}</strong>${ref ? ` (${safe.reference})` : ""}. Le questionnaire prend environ 2 minutes :</p>
+  <p style="text-align: center; margin: 32px 0;">
+    <a href="${safe.url}" style="display: inline-block; background: #1f2244; color: white; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-weight: 600;">
+      Donner mon avis
+    </a>
+  </p>
+  <p style="font-size: 12px; color: #727485;">Lien : <a href="${safe.url}">${safe.url}</a></p>
+  <p>Merci !<br/>Noémie Marphay<br/><em>Les Ateliers du Stream</em></p>
+</body>
+</html>`;
+  const text = `Bonjour,
+
+${introTxt}nous serions ravis de recueillir votre appréciation de financeur sur la formation ${params.formationNomLong}${ref ? ` (${ref})` : ""}.
+
+Le questionnaire prend environ 2 minutes :
+${params.surveyUrl}
+
+Merci !
+Noémie Marphay
+Les Ateliers du Stream`;
+  return sendEmail({ to: params.to, subject, html, text, replyTo });
+}
+
+/**
  * Envoi convocation au stagiaire J-15 avant la session.
  * Joint la convocation PDF + le RI (si configuré).
  */

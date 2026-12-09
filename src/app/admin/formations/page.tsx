@@ -499,6 +499,16 @@ function QualiopiDashboard({
                 {stats.activity.stagiairesPSH}
               </strong>
             </div>
+            <div className="flex items-center justify-between text-xs mt-2 pt-2 border-t" style={{ borderColor: "#e5e7eb" }}>
+              <span style={{ color: "#727485" }}>⏱ Heures non réalisées (absences, départs anticipés)</span>
+              <Link
+                href={`/admin/formations/heures-non-realisees?year=${selectedYear}`}
+                className="font-medium hover:underline cursor-pointer"
+                style={{ color: "#1f2244" }}
+              >
+                Voir le suivi →
+              </Link>
+            </div>
           </QualiopiBlock>
 
           {/* === Pédagogie === */}

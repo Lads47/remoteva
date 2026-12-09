@@ -13,6 +13,7 @@ const TABS = [
   { slug: "questionnaire", label: "📝 Éval à chaud", hint: "Questionnaire de satisfaction fin de session" },
   { slug: "questionnaire-froid", label: "🌬 Éval à froid", hint: "Questionnaire d'impact 3 mois après" },
   { slug: "questionnaire-entreprise", label: "🏢 Satisfaction entreprise", hint: "Enquête commanditaire, en même temps que l'éval à froid" },
+  { slug: "questionnaire-financeur", label: "🏦 Satisfaction financeur", hint: "Enquête OPCO / AFDAS / France Travail, en même temps que l'éval à froid" },
   { slug: "eval-formateur", label: "🎓 Éval formateur", hint: "Fiche satisfaction formateur envoyée J+1" },
   { slug: "qualiopi-liens", label: "🔗 Liens Qualiopi", hint: "Doc Drive des partenaires handicap (ind. 26) pour l'audit" },
 ];

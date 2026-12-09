@@ -1,9 +1,10 @@
-// API admin synthèse satisfaction commanditaire/entreprise :
-//   GET → synthèse JSON (stats par question + tableau par entreprise/contact)
+// API admin synthèse satisfaction entreprise ou financeur :
+//   GET ?kind=entreprise|financeur → synthèse JSON (stats par question +
+//   tableau par contact ; financeur : dossiers sans contact renseigné)
 
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { buildSponsorEvalSynthesis } from "@/lib/sponsor-eval";
+import { buildSponsorEvalSynthesis, parsePartyKind } from "@/lib/sponsor-eval";
 
 async function requireAuth() {
   const session = await getSession();
@@ -11,12 +12,13 @@ async function requireAuth() {
   return null;
 }
 
-export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const authError = await requireAuth();
   if (authError) return authError;
   try {
     const { id } = await ctx.params;
-    const synth = await buildSponsorEvalSynthesis(id);
+    const kind = parsePartyKind(req.nextUrl.searchParams.get("kind"));
+    const synth = await buildSponsorEvalSynthesis(id, kind);
     if (!synth) return NextResponse.json({ error: "Session introuvable" }, { status: 404 });
     return NextResponse.json(synth);
   } catch (error) {

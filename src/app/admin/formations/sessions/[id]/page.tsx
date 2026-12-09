@@ -3,7 +3,13 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import TraineeStatusDropdown from "@/components/TraineeStatusDropdown";
+import HeuresNonRealiseesTable, {
+  HeuresSummary,
+  type HeuresRow,
+  type HeuresTotals,
+} from "@/components/admin/HeuresNonRealiseesTable";
 import { apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
+import { hasFinanceurExterne } from "@/lib/financeur";
 
 interface SessionDetail {
   id: string;
@@ -32,6 +38,7 @@ interface Trainee {
   raisonSociale: string;
   modeFinancement: string;
   opcoDetecte: string;
+  financeurEmail: string;
   psh: boolean;
   sellsyOpportunityId: number | null;
   createdAt: string;
@@ -176,6 +183,11 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
   }
 
   const inscriptionUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/formations/${session.formationCode}/inscription`;
+  // Dossiers financés (OPCO, AFDAS, France Travail) sans contact financeur :
+  // l'enquête financeur (ind. 30) ne pourra pas partir.
+  const financeursManquants = trainees.filter(
+    (t) => t.status !== "abandonne" && hasFinanceurExterne(t.modeFinancement) && !(t.financeurEmail || "").trim()
+  ).length;
 
   return (
     <div>
@@ -389,7 +401,10 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
         )}
       </div>
 
-      {/* === Documents & évaluations Qualiopi (grille compacte 4 cartes) === */}
+      {/* === Assiduité et heures non réalisées (Qualiopi V10, ind. 32) === */}
+      <SessionHeuresBlock sessionId={session.id} />
+
+      {/* === Documents & évaluations Qualiopi (grille compacte) === */}
       <div className="mt-10">
         <h2 className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: "#727485" }}>
           Documents & évaluations
@@ -487,8 +502,88 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
               Voir la synthèse →
             </span>
           </Link>
+
+          {/* 6. Satisfaction financeur — en même temps que l'éval à froid */}
+          <Link
+            href={`/admin/formations/sessions/${session.id}/financeur-eval`}
+            className="p-4 rounded-xl border flex flex-col gap-2 hover:shadow-md transition-shadow cursor-pointer"
+            style={{ borderColor: financeursManquants > 0 ? "#fca5a5" : "#e5e7eb", backgroundColor: "#fafbff" }}
+            title="Enquête OPCO / AFDAS / France Travail, envoi auto en même temps que l'éval à froid, relances J+7 / J+14"
+          >
+            <div className="text-2xl">🏦</div>
+            <div className="text-sm font-semibold" style={{ color: "#1f2244" }}>Satisfaction financeur</div>
+            <div className="text-xs flex-1" style={{ color: "#727485" }}>
+              Avis de l&apos;OPCO, l&apos;AFDAS ou France Travail. Auto (avec l&apos;éval à froid) + relances.
+            </div>
+            {financeursManquants > 0 && (
+              <div className="text-[11px]" style={{ color: "#991b1b" }}>
+                ⚠ {financeursManquants} dossier{financeursManquants > 1 ? "s" : ""} sans contact financeur
+              </div>
+            )}
+            <span className="text-xs font-medium self-start" style={{ color: "#1f2244" }}>
+              Voir la synthèse →
+            </span>
+          </Link>
         </div>
       </div>
+    </div>
+  );
+}
+
+interface SessionHeuresData {
+  commencee: boolean;
+  terminee: boolean;
+  rows: HeuresRow[];
+  totals: HeuresTotals;
+}
+
+// Assiduité de la session, d'après l'émargement : heures non réalisées par
+// stagiaire et motif (Qualiopi V10, ind. 32).
+function SessionHeuresBlock({ sessionId }: { sessionId: string }) {
+  const [data, setData] = useState<SessionHeuresData | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const ac = new AbortController();
+    apiFetch<SessionHeuresData>(`/api/admin/sessions/${sessionId}/heures-non-realisees`, { signal: ac.signal })
+      .then(setData)
+      .catch((err) => {
+        if (isAbortError(err)) return;
+        setError(apiErrorMessage(err, "Erreur de chargement"));
+      });
+    return () => ac.abort();
+  }, [sessionId]);
+
+  function onMotifSaved(traineeId: string, motif: string) {
+    setData((prev) => {
+      if (!prev) return prev;
+      const rows = prev.rows.map((r) => (r.traineeId === traineeId ? { ...r, motif } : r));
+      const motifsManquants = rows.filter((r) => (r.nonRealisees ?? 0) > 0 && !r.motif.trim()).length;
+      return { ...prev, rows, totals: { ...prev.totals, motifsManquants } };
+    });
+  }
+
+  return (
+    <div className="mb-8">
+      <div className="flex items-baseline justify-between gap-3 mb-2 flex-wrap">
+        <h2 className="text-xl font-semibold" style={{ color: "#1f2244" }}>
+          Assiduité et heures non réalisées
+        </h2>
+        <span className="text-xs" style={{ color: "#9ca3af" }}>D&apos;après l&apos;émargement · Qualiopi ind. 32</span>
+      </div>
+      {error && <p className="text-sm" style={{ color: "#991b1b" }}>{error}</p>}
+      {!error && !data && <p className="text-sm" style={{ color: "#727485" }}>Chargement...</p>}
+      {data && !data.commencee && (
+        <p className="text-sm" style={{ color: "#727485" }}>La session n&apos;a pas encore commencé.</p>
+      )}
+      {data && data.commencee && (
+        <>
+          <div className="mb-3">
+            <HeuresSummary totals={data.totals} terminee={data.terminee} />
+          </div>
+          <HeuresNonRealiseesTable rows={data.rows} onMotifSaved={onMotifSaved} />
+        </>
+      )}
     </div>
   );
 }

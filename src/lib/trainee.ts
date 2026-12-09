@@ -37,6 +37,8 @@ export interface TraineeInfo {
   kairosId: string;
   statutDossierFinancement: string;
   montantHT: number | null;
+  financeurEmail: string;
+  motifHeuresNonRealisees: string;
   psh: boolean;
   besoinsAdaptation: string;
   isTest: boolean;
@@ -233,6 +235,8 @@ export interface TraineeUpdateInput {
   statutActuel?: string;
   modeFinancement?: string;
   kairosId?: string;
+  financeurEmail?: string;
+  motifHeuresNonRealisees?: string;
   raisonSociale?: string;
   siret?: string;
   adresseSiege?: string;
@@ -266,6 +270,8 @@ export async function updateTrainee(id: string, input: TraineeUpdateInput): Prom
   if (input.statutActuel !== undefined) data.statutActuel = input.statutActuel;
   if (input.modeFinancement !== undefined) data.modeFinancement = input.modeFinancement;
   if (input.kairosId !== undefined) data.kairosId = input.kairosId;
+  if (input.financeurEmail !== undefined) data.financeurEmail = input.financeurEmail;
+  if (input.motifHeuresNonRealisees !== undefined) data.motifHeuresNonRealisees = input.motifHeuresNonRealisees;
   // Entreprise
   if (input.raisonSociale !== undefined) data.raisonSociale = input.raisonSociale;
   if (input.siret !== undefined) data.siret = input.siret;
@@ -340,6 +346,8 @@ function toInfo(t: TraineeRow): TraineeInfo {
     kairosId: t.kairosId,
     statutDossierFinancement: t.statutDossierFinancement,
     montantHT: t.montantHT,
+    financeurEmail: t.financeurEmail,
+    motifHeuresNonRealisees: t.motifHeuresNonRealisees,
     psh: t.psh,
     besoinsAdaptation: t.besoinsAdaptation,
     isTest: t.isTest,

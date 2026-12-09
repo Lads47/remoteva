@@ -1,12 +1,17 @@
-// Satisfaction commanditaire / entreprise (Qualiopi indicateur 2).
+// Satisfaction des parties prenantes externes : entreprise et financeur.
 //
-// Recueil des appréciations de l'entreprise qui a inscrit ses salariés.
+// Qualiopi ind. 30 : recueil des appréciations des parties prenantes.
+// kind = "entreprise" : l'entreprise qui a inscrit ses salariés.
 // Destinataire = le référent entreprise (email saisi à l'inscription).
-// 1 enquête par entreprise (référent) et par session. Envoyée EN MÊME TEMPS
-// que l'éval à froid stagiaire (même délai COLD_EVAL_DELAY_DAYS après la fin
-// de session, via le même cron), avec relances J+7 / J+14 si pas répondu.
+// kind = "financeur" (exigé « le cas échéant » par le guide V10) : l'organisme
+// qui finance (OPCO, AFDAS, France Travail). Destinataire = le contact chez le
+// financeur, saisi sur la fiche stagiaire (financeurEmail).
 //
-// Décalque de cold-eval.ts, mais le destinataire est un contact entreprise
+// 1 enquête par contact, par type et par session. Envoyée EN MÊME TEMPS que
+// l'éval à froid stagiaire (même délai COLD_EVAL_DELAY_DAYS après la fin de
+// session, via le même cron), avec relances J+7 / J+14 si pas répondu.
+//
+// Décalque de cold-eval.ts, mais le destinataire est un contact externe
 // (email dénormalisé sur la réponse), pas un Trainee.
 
 import { randomBytes } from "crypto";
@@ -15,11 +20,19 @@ import prisma from "./db";
 import { ASSURED_STATUSES } from "./trainee";
 import type { SatisfactionQuestion } from "./satisfaction";
 import { COLD_EVAL_DELAY_DAYS, COLD_EVAL_REMINDER_1_DAYS, COLD_EVAL_REMINDER_2_DAYS } from "./cold-eval";
+import { financeurDossierLine, financeurLabel, hasFinanceurExterne } from "./financeur";
 
 // Mêmes cadences que l'éval à froid (envoi synchronisé).
 export const SPONSOR_EVAL_DELAY_DAYS = COLD_EVAL_DELAY_DAYS;
 export const SPONSOR_EVAL_REMINDER_1_DAYS = COLD_EVAL_REMINDER_1_DAYS;
 export const SPONSOR_EVAL_REMINDER_2_DAYS = COLD_EVAL_REMINDER_2_DAYS;
+
+export const PARTY_KINDS = ["entreprise", "financeur"] as const;
+export type PartyKind = (typeof PARTY_KINDS)[number];
+
+export function parsePartyKind(value: string | null | undefined): PartyKind {
+  return value === "financeur" ? "financeur" : "entreprise";
+}
 
 // === Questions par défaut (satisfaction entreprise / commanditaire) ===
 
@@ -101,20 +114,92 @@ export const SPONSOR_EVAL_DEFAULT_QUESTIONS: SatisfactionQuestion[] = [
   },
 ];
 
-const CONFIG_KEY_GLOBAL_QUESTIONS = "sponsor_eval.global_questions";
+// === Questions par défaut (satisfaction financeur) ===
+//
+// Le financeur juge surtout la relation administrative (dossier, pièces,
+// délais) et l'adéquation de l'action au besoin financé. Pas de NPS : un
+// financeur ne « recommande » pas un organisme.
 
-export async function getGlobalSponsorEvalQuestions(): Promise<SatisfactionQuestion[]> {
-  const raw = await getConfig(CONFIG_KEY_GLOBAL_QUESTIONS);
-  if (!raw) return SPONSOR_EVAL_DEFAULT_QUESTIONS;
+export const FINANCEUR_EVAL_DEFAULT_QUESTIONS: SatisfactionQuestion[] = [
+  {
+    name: "section_dossier",
+    type: "section_header",
+    label: "Suivi du dossier",
+    description: "Votre expérience en tant que financeur de la formation.",
+    required: false,
+  },
+  {
+    name: "echanges_dossier",
+    type: "likert_5",
+    label: "Les échanges avec Les Ateliers du Stream pour monter et suivre le dossier ont-ils été clairs et réactifs ?",
+    required: true,
+    leftLabel: "Pas du tout",
+    rightLabel: "Tout à fait",
+  },
+  {
+    name: "pieces_conformes",
+    type: "likert_5",
+    label: "Les pièces transmises (devis, programme, convention, émargements, certificat de réalisation, facture) étaient-elles complètes et conformes ?",
+    required: true,
+    leftLabel: "Pas du tout",
+    rightLabel: "Tout à fait",
+  },
+  {
+    name: "delais_respectes",
+    type: "likert_5",
+    label: "Les délais de transmission des pièces ont-ils été respectés ?",
+    required: true,
+    leftLabel: "Pas du tout",
+    rightLabel: "Tout à fait",
+  },
+  {
+    name: "section_action",
+    type: "section_header",
+    label: "Action de formation",
+    description: "L'adéquation de la formation au besoin financé.",
+    required: false,
+  },
+  {
+    name: "adequation_besoin",
+    type: "likert_5",
+    label: "La formation (objectifs, programme, modalités) vous a-t-elle paru adaptée au besoin et au profil du stagiaire financé ?",
+    required: true,
+    leftLabel: "Pas du tout",
+    rightLabel: "Parfaitement",
+  },
+  {
+    name: "suggestions_financeur",
+    type: "textarea",
+    label: "Remarques ou points à améliorer (optionnel)",
+    required: false,
+  },
+];
+
+const CONFIG_KEYS: Record<PartyKind, string> = {
+  entreprise: "sponsor_eval.global_questions",
+  financeur: "financeur_eval.global_questions",
+};
+
+export function defaultPartyEvalQuestions(kind: PartyKind): SatisfactionQuestion[] {
+  return kind === "financeur" ? FINANCEUR_EVAL_DEFAULT_QUESTIONS : SPONSOR_EVAL_DEFAULT_QUESTIONS;
+}
+
+export async function getGlobalSponsorEvalQuestions(kind: PartyKind = "entreprise"): Promise<SatisfactionQuestion[]> {
+  const defaults = defaultPartyEvalQuestions(kind);
+  const raw = await getConfig(CONFIG_KEYS[kind]);
+  if (!raw) return defaults;
   try {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) return parsed as SatisfactionQuestion[];
   } catch {}
-  return SPONSOR_EVAL_DEFAULT_QUESTIONS;
+  return defaults;
 }
 
-export async function setGlobalSponsorEvalQuestions(questions: SatisfactionQuestion[]): Promise<void> {
-  await setConfig(CONFIG_KEY_GLOBAL_QUESTIONS, JSON.stringify(questions));
+export async function setGlobalSponsorEvalQuestions(
+  questions: SatisfactionQuestion[],
+  kind: PartyKind = "entreprise"
+): Promise<void> {
+  await setConfig(CONFIG_KEYS[kind], JSON.stringify(questions));
 }
 
 // === Magic token ===
@@ -123,45 +208,110 @@ function generateMagicToken(): string {
   return randomBytes(24).toString("base64url");
 }
 
-// === Regroupement des référents entreprise d'une session ===
+// === Regroupement des contacts (entreprise, financeur) d'une session ===
 
-interface SessionSponsorContact {
+export interface SessionPartyContact {
+  kind: PartyKind;
   email: string;        // normalisé (lowercase trim)
-  companyName: string;
+  companyName: string;  // raison sociale, ou nom du financeur
   contactName: string;
+  reference: string;    // financeur : stagiaires et n° de dossier concernés
+}
+
+interface ContactTrainee {
+  prenom: string;
+  nom: string;
+  inscriptionType: string;
+  referentEmail: string;
+  raisonSociale: string;
+  contactAdmin: string;
+  financeurEmail: string;
+  modeFinancement: string;
+  opcoDetecte: string;
+  idOpco: string;
+  kairosId: string;
 }
 
 /**
- * Retourne la liste dédupliquée des référents entreprise d'une session
- * (inscriptions type "entreprise" avec un referentEmail renseigné).
+ * Contacts dédupliqués d'une liste d'inscriptions :
+ * - entreprise : inscriptions « entreprise » avec un referentEmail ;
+ * - financeur : inscriptions avec un financeurEmail (un même contact peut
+ *   suivre plusieurs dossiers de la session : une seule enquête, qui liste
+ *   les stagiaires concernés).
+ * Fonction pure, testée.
  */
-async function getSessionSponsorContacts(sessionId: string): Promise<SessionSponsorContact[]> {
-  const trainees = await prisma.trainee.findMany({
-    where: {
-      sessionId,
-      inscriptionType: "entreprise",
-      isTest: false,
-      status: { in: ASSURED_STATUSES },
-    },
-    select: { referentEmail: true, raisonSociale: true, contactAdmin: true },
-  });
-  const byEmail = new Map<string, SessionSponsorContact>();
+export function groupPartyContacts(trainees: ContactTrainee[]): SessionPartyContact[] {
+  const entreprises = new Map<string, SessionPartyContact>();
+  const financeurs = new Map<string, SessionPartyContact & { lines: string[] }>();
   for (const t of trainees) {
-    const email = (t.referentEmail || "").trim().toLowerCase();
-    if (!email) continue;
-    if (!byEmail.has(email)) {
-      byEmail.set(email, { email, companyName: t.raisonSociale || "", contactName: t.contactAdmin || "" });
+    const refEmail = (t.referentEmail || "").trim().toLowerCase();
+    if (t.inscriptionType === "entreprise" && refEmail && !entreprises.has(refEmail)) {
+      entreprises.set(refEmail, {
+        kind: "entreprise",
+        email: refEmail,
+        companyName: t.raisonSociale || "",
+        contactName: t.contactAdmin || "",
+        reference: "",
+      });
+    }
+    const finEmail = (t.financeurEmail || "").trim().toLowerCase();
+    if (finEmail) {
+      const line = financeurDossierLine(t);
+      const existing = financeurs.get(finEmail);
+      if (existing) {
+        if (!existing.lines.includes(line)) existing.lines.push(line);
+      } else {
+        financeurs.set(finEmail, {
+          kind: "financeur",
+          email: finEmail,
+          companyName: financeurLabel(t.modeFinancement, t.opcoDetecte),
+          contactName: "",
+          reference: "",
+          lines: [line],
+        });
+      }
     }
   }
-  return Array.from(byEmail.values());
+  return [
+    ...entreprises.values(),
+    ...Array.from(financeurs.values()).map(({ lines, ...c }) => ({ ...c, reference: lines.join(" ; ") })),
+  ];
+}
+
+const CONTACT_TRAINEE_SELECT = {
+  prenom: true,
+  nom: true,
+  inscriptionType: true,
+  referentEmail: true,
+  raisonSociale: true,
+  contactAdmin: true,
+  financeurEmail: true,
+  modeFinancement: true,
+  opcoDetecte: true,
+  idOpco: true,
+  kairosId: true,
+} as const;
+
+/** Contacts entreprise et financeur à solliciter pour une session. */
+async function getSessionPartyContacts(sessionId: string): Promise<SessionPartyContact[]> {
+  const trainees = await prisma.trainee.findMany({
+    where: { sessionId, isTest: false, status: { in: ASSURED_STATUSES } },
+    select: CONTACT_TRAINEE_SELECT,
+  });
+  return groupPartyContacts(trainees);
+}
+
+function contactKey(kind: string, email: string): string {
+  return `${kind}:${email.toLowerCase()}`;
 }
 
 // === Lecture publique par token ===
 
 export interface SponsorEvalPublicData {
+  kind: PartyKind;
   session: { id: string; code: string; dateDebut: Date; dateFin: Date };
   formation: { nomLong: string };
-  contact: { companyName: string; contactName: string };
+  contact: { companyName: string; contactName: string; reference: string };
   questions: SatisfactionQuestion[];
   alreadySubmitted: boolean;
 }
@@ -176,14 +326,16 @@ export async function getSponsorEvalByToken(token: string): Promise<SponsorEvalP
     },
   });
   if (!resp) return null;
+  const kind = parsePartyKind(resp.kind);
   let questions: SatisfactionQuestion[];
   try {
     const parsed = JSON.parse(resp.questionsSnapshot);
-    questions = Array.isArray(parsed) ? (parsed as SatisfactionQuestion[]) : SPONSOR_EVAL_DEFAULT_QUESTIONS;
+    questions = Array.isArray(parsed) ? (parsed as SatisfactionQuestion[]) : defaultPartyEvalQuestions(kind);
   } catch {
-    questions = SPONSOR_EVAL_DEFAULT_QUESTIONS;
+    questions = defaultPartyEvalQuestions(kind);
   }
   return {
+    kind,
     session: {
       id: resp.session.id,
       code: resp.session.code,
@@ -191,7 +343,7 @@ export async function getSponsorEvalByToken(token: string): Promise<SponsorEvalP
       dateFin: resp.session.dateFin,
     },
     formation: { nomLong: resp.session.formation.nomLong },
-    contact: { companyName: resp.companyName, contactName: resp.contactName },
+    contact: { companyName: resp.companyName, contactName: resp.contactName, reference: resp.reference },
     questions,
     alreadySubmitted: resp.submittedAt !== null,
   };
@@ -238,49 +390,65 @@ export async function submitSponsorEvalByToken(input: {
 
 // === Cron : invitations initiales + relances ===
 
+export interface CreatedInvitation {
+  responseId: string;
+  kind: PartyKind;
+  email: string;
+  companyName: string;
+  contactName: string;
+  reference: string;
+  magicToken: string;
+}
+
 /**
- * Crée les invitations manquantes (1 par référent entreprise) pour une session.
- * Retourne la liste créée pour l'envoi des mails.
+ * Crée les invitations manquantes (1 par contact entreprise ou financeur)
+ * pour une session. Retourne la liste créée pour l'envoi des mails.
  */
 export async function createSponsorEvalInvitationsForSession(sessionId: string): Promise<{
-  created: Array<{ responseId: string; email: string; companyName: string; contactName: string; magicToken: string }>;
+  created: CreatedInvitation[];
   formation: { nomLong: string };
 } | null> {
   const session = await prisma.session.findUnique({
     where: { id: sessionId },
-    select: { id: true, formation: { select: { id: true, nomLong: true } }, sponsorEvalResponses: { select: { contactEmail: true } } },
+    select: {
+      id: true,
+      formation: { select: { id: true, nomLong: true } },
+      sponsorEvalResponses: { select: { kind: true, contactEmail: true } },
+    },
   });
   if (!session) return null;
 
-  const alreadyInvited = new Set(session.sponsorEvalResponses.map((r) => r.contactEmail.toLowerCase()));
-  const contacts = await getSessionSponsorContacts(sessionId);
+  const alreadyInvited = new Set(session.sponsorEvalResponses.map((r) => contactKey(r.kind, r.contactEmail)));
+  const contacts = await getSessionPartyContacts(sessionId);
 
-  const questions = await getGlobalSponsorEvalQuestions();
-  const snapshot = JSON.stringify(questions);
-
-  const created: Array<{ responseId: string; email: string; companyName: string; contactName: string; magicToken: string }> = [];
+  const snapshots: Partial<Record<PartyKind, string>> = {};
+  const created: CreatedInvitation[] = [];
   for (const c of contacts) {
-    if (alreadyInvited.has(c.email)) continue;
+    if (alreadyInvited.has(contactKey(c.kind, c.email))) continue;
+    snapshots[c.kind] ??= JSON.stringify(await getGlobalSponsorEvalQuestions(c.kind));
     const magicToken = generateMagicToken();
     const resp = await prisma.sponsorEvalResponse.create({
       data: {
         sessionId: session.id,
+        kind: c.kind,
         companyName: c.companyName,
         contactEmail: c.email,
         contactName: c.contactName,
+        reference: c.reference,
         magicToken,
-        questionsSnapshot: snapshot,
+        questionsSnapshot: snapshots[c.kind]!,
       },
       select: { id: true },
     });
-    created.push({ responseId: resp.id, email: c.email, companyName: c.companyName, contactName: c.contactName, magicToken });
+    created.push({ responseId: resp.id, ...c, magicToken });
   }
   return { created, formation: { nomLong: session.formation.nomLong } };
 }
 
 /**
  * Sessions terminées il y a >= SPONSOR_EVAL_DELAY_DAYS jours ayant au moins un
- * référent entreprise pas encore invité. (Même fenêtre que l'éval à froid.)
+ * contact (entreprise ou financeur) pas encore invité. (Même fenêtre que
+ * l'éval à froid.)
  */
 export async function findSessionsDueForSponsorEval(now: Date = new Date()): Promise<string[]> {
   const cutoff = new Date(now.getTime() - SPONSOR_EVAL_DELAY_DAYS * 24 * 3600 * 1000);
@@ -289,10 +457,12 @@ export async function findSessionsDueForSponsorEval(now: Date = new Date()): Pro
       dateFin: { lte: cutoff },
       trainees: {
         some: {
-          inscriptionType: "entreprise",
           isTest: false,
-          referentEmail: { not: "" },
           status: { in: ASSURED_STATUSES },
+          OR: [
+            { inscriptionType: "entreprise", referentEmail: { not: "" } },
+            { financeurEmail: { not: "" } },
+          ],
         },
       },
     },
@@ -300,24 +470,26 @@ export async function findSessionsDueForSponsorEval(now: Date = new Date()): Pro
   });
   const due: string[] = [];
   for (const s of sessions) {
-    const contacts = await getSessionSponsorContacts(s.id);
+    const contacts = await getSessionPartyContacts(s.id);
     if (contacts.length === 0) continue;
     const invited = await prisma.sponsorEvalResponse.findMany({
       where: { sessionId: s.id },
-      select: { contactEmail: true },
+      select: { kind: true, contactEmail: true },
     });
-    const invitedSet = new Set(invited.map((r) => r.contactEmail.toLowerCase()));
-    if (contacts.some((c) => !invitedSet.has(c.email))) due.push(s.id);
+    const invitedSet = new Set(invited.map((r) => contactKey(r.kind, r.contactEmail)));
+    if (contacts.some((c) => !invitedSet.has(contactKey(c.kind, c.email)))) due.push(s.id);
   }
   return due;
 }
 
 interface DueReminder {
   id: string;
+  kind: PartyKind;
   magicToken: string;
   email: string;
   companyName: string;
   contactName: string;
+  reference: string;
   formationNomLong: string;
 }
 
@@ -334,10 +506,12 @@ async function findResponsesDueForReminder(which: 1 | 2, now: Date = new Date())
   });
   return list.map((r) => ({
     id: r.id,
+    kind: parsePartyKind(r.kind),
     magicToken: r.magicToken,
     email: r.contactEmail,
     companyName: r.companyName,
     contactName: r.contactName,
+    reference: r.reference,
     formationNomLong: r.session.formation.nomLong,
   }));
 }
@@ -359,6 +533,7 @@ export async function markSponsorReminderSent(responseId: string, which: 1 | 2, 
 // === Synthèse par session ===
 
 export interface SponsorEvalSynthesis {
+  kind: PartyKind;
   session: { id: string; code: string; dateDebut: Date; dateFin: Date };
   formation: { nomLong: string };
   totals: { invited: number; submitted: number; pending: number; responseRate: number };
@@ -377,22 +552,45 @@ export interface SponsorEvalSynthesis {
     companyName: string;
     contactName: string;
     email: string;
+    reference: string;
     invitedAt: Date | null;
     reminder1At: Date | null;
     reminder2At: Date | null;
     submittedAt: Date | null;
   }>;
+  // Financeur uniquement : dossiers financés (OPCO, AFDAS, France Travail) dont
+  // le contact financeur n'est pas renseigné, donc qui ne recevront pas
+  // l'enquête.
+  contactsManquants: Array<{ traineeId: string; stagiaire: string; financeur: string }>;
 }
 
-export async function buildSponsorEvalSynthesis(sessionId: string): Promise<SponsorEvalSynthesis | null> {
+export async function buildSponsorEvalSynthesis(
+  sessionId: string,
+  kind: PartyKind = "entreprise"
+): Promise<SponsorEvalSynthesis | null> {
   const session = await prisma.session.findUnique({
     where: { id: sessionId },
     include: {
       formation: { select: { nomLong: true } },
-      sponsorEvalResponses: { include: { answers: true }, orderBy: { invitedAt: "asc" } },
+      sponsorEvalResponses: { where: { kind }, include: { answers: true }, orderBy: { invitedAt: "asc" } },
+      trainees: {
+        where: { isTest: false, status: { in: ASSURED_STATUSES } },
+        select: { id: true, prenom: true, nom: true, modeFinancement: true, opcoDetecte: true, financeurEmail: true },
+      },
     },
   });
   if (!session) return null;
+
+  const contactsManquants =
+    kind === "financeur"
+      ? session.trainees
+          .filter((t) => hasFinanceurExterne(t.modeFinancement) && !t.financeurEmail.trim())
+          .map((t) => ({
+            traineeId: t.id,
+            stagiaire: `${t.prenom} ${t.nom}`.trim(),
+            financeur: financeurLabel(t.modeFinancement, t.opcoDetecte),
+          }))
+      : [];
 
   const responses = session.sponsorEvalResponses;
   const submitted = responses.filter((r) => r.submittedAt !== null);
@@ -404,7 +602,7 @@ export async function buildSponsorEvalSynthesis(sessionId: string): Promise<Spon
     responseRate: invited > 0 ? submitted.length / invited : 0,
   };
 
-  let questions: SatisfactionQuestion[] = await getGlobalSponsorEvalQuestions();
+  let questions: SatisfactionQuestion[] = await getGlobalSponsorEvalQuestions(kind);
   if (submitted.length > 0) {
     try {
       const latest = JSON.parse(submitted[submitted.length - 1].questionsSnapshot) as SatisfactionQuestion[];
@@ -455,6 +653,7 @@ export async function buildSponsorEvalSynthesis(sessionId: string): Promise<Spon
       companyName: r.companyName,
       contactName: r.contactName,
       email: r.contactEmail,
+      reference: r.reference,
       invitedAt: r.invitedAt,
       reminder1At: r.reminder1At,
       reminder2At: r.reminder2At,
@@ -463,11 +662,13 @@ export async function buildSponsorEvalSynthesis(sessionId: string): Promise<Spon
     .sort((a, b) => a.companyName.localeCompare(b.companyName));
 
   return {
+    kind,
     session: { id: session.id, code: session.code, dateDebut: session.dateDebut, dateFin: session.dateFin },
     formation: { nomLong: session.formation.nomLong },
     totals,
     questions,
     stats,
     perContact,
+    contactsManquants,
   };
 }

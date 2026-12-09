@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
+import { hasFinanceurExterne } from "@/lib/financeur";
 
 interface TraineeDetail {
   id: string;
@@ -15,6 +16,7 @@ interface TraineeDetail {
   statutActuel: string;
   modeFinancement: string;
   kairosId: string;
+  financeurEmail: string;
   raisonSociale: string;
   siret: string;
   adresseSiege: string;
@@ -82,6 +84,7 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
         statutActuel: trainee.statutActuel,
         modeFinancement: trainee.modeFinancement,
         kairosId: trainee.kairosId,
+        financeurEmail: (trainee.financeurEmail || "").trim(),
         raisonSociale: trainee.raisonSociale,
         siret: trainee.siret,
         adresseSiege: trainee.adresseSiege,
@@ -230,6 +233,23 @@ export default function TraineeEditPage({ params }: { params: Promise<{ id: stri
                   value={trainee.kairosId}
                   onChange={(e) => update("kairosId", e.target.value)}
                   className="input"
+                />
+              </Field>
+            </div>
+          )}
+          {(hasFinanceurExterne(trainee.modeFinancement) || trainee.financeurEmail) && (
+            <div className="mt-3">
+              <Field
+                label="E-mail du contact chez le financeur"
+                hint="Conseiller OPCO, AFDAS ou France Travail qui suit le dossier. Il reçoit l'enquête de satisfaction financeur (Qualiopi ind. 30), en même temps que l'éval à froid. Sans ce contact, le financeur n'est pas sollicité."
+                full
+              >
+                <input
+                  type="email"
+                  value={trainee.financeurEmail || ""}
+                  onChange={(e) => update("financeurEmail", e.target.value)}
+                  className="input"
+                  placeholder="conseiller@opco.fr"
                 />
               </Field>
             </div>
