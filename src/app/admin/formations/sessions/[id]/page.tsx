@@ -10,6 +10,7 @@ import HeuresNonRealiseesTable, {
 } from "@/components/admin/HeuresNonRealiseesTable";
 import { apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
 import { hasFinanceurExterne } from "@/lib/financeur";
+import { DELAI_INSCRIPTION_JOURS_OUVRES, dernierJourInscription, inscriptionEnLigneOuverte } from "@/lib/inscription-delai";
 
 interface SessionDetail {
   id: string;
@@ -254,6 +255,30 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
           <p className="mt-3 text-xs" style={{ color: "#92400e" }}>
             ⚠ Statut actuel : <strong>{session.status}</strong>. Passe la session en <strong>« Ouverte aux inscriptions »</strong> pour qu&apos;elle apparaisse au public.
           </p>
+        )}
+        {session.status === "open" && (
+          <div className="mt-3 flex gap-3 items-center flex-wrap text-xs" style={{ color: "#727485" }}>
+            <span className="flex-1 min-w-[240px]">
+              {inscriptionEnLigneOuverte(session.dateDebut) ? (
+                <>Inscriptions en ligne ouvertes jusqu&apos;au {fmtDate(dernierJourInscription(session.dateDebut).toISOString())} inclus.</>
+              ) : (
+                <span style={{ color: "#92400e" }}>
+                  ⚠ Inscriptions en ligne closes depuis le {fmtDate(dernierJourInscription(session.dateDebut).toISOString())} au
+                  soir ({DELAI_INSCRIPTION_JOURS_OUVRES} jours ouvrés avant le début). Le public est invité à appeler ;
+                  inscris la personne à la main après l&apos;appel.
+                </span>
+              )}
+            </span>
+            <a
+              href={`${inscriptionUrl}?session=${session.id}&manuel=1`}
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-2 rounded-full border"
+              style={{ borderColor: "#7dcef5", color: "#1f2244" }}
+            >
+              Inscrire quelqu&apos;un à la main
+            </a>
+          </div>
         )}
       </div>
 

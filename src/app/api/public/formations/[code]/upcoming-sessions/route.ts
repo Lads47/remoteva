@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { corsPreflightResponse, jsonCors } from "@/lib/apiCors";
 import { getFormationByCode } from "@/lib/formation";
 import { getSessionsByFormation } from "@/lib/session";
+import { inscriptionEnLigneOuverte } from "@/lib/inscription-delai";
 
 const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || "https://evaremote.com";
 
@@ -25,6 +26,9 @@ export async function OPTIONS() {
 // - placesRestantes > 0
 // - triées par dateDebut croissante
 // - limitées à N (défaut 3)
+//
+// Une session trop proche pour une inscription en ligne reste listée, avec
+// `inscriptionEnLigne: false` : le lien mène au formulaire, qui invite à appeler.
 export async function GET(request: NextRequest, ctx: { params: Promise<{ code: string }> }) {
   try {
     const { code } = await ctx.params;
@@ -65,6 +69,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ code: s
         horaires: s.horaires,
         capacite: s.capacite,
         placesRestantes: Math.max(0, s.capacite - s.traineeCount),
+        inscriptionEnLigne: inscriptionEnLigneOuverte(s.dateDebut),
         inscriptionUrl: `${inscriptionBase}?session=${encodeURIComponent(s.id)}`,
       })),
     });

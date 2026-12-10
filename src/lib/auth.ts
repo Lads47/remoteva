@@ -150,6 +150,14 @@ export function isEvaUniverse(value: unknown): value is EvaUniverse {
   );
 }
 
+// Vrai si la session donne accès à un univers EVA (compte validé + univers
+// coché, ou super-admin). Pour les routes PUBLIQUES qui offrent un plus à
+// l'équipe connectée ; les routes /admin sont déjà filtrées par proxy.ts.
+export function hasUniverse(session: TokenPayload | null, universe: EvaUniverse): boolean {
+  if (!session || session.status !== "validated") return false;
+  return session.isSuperAdmin || session.universes.includes(universe);
+}
+
 // Détermine l'univers EVA associé à une route /admin/*.
 // Retourne null pour les routes transverses (hub, account, users, dashboard,
 // pending). /admin/reclamations est rattaché à formations (sous-feature

@@ -3,6 +3,7 @@
 import { use, useEffect, useState } from "react";
 import type { PrerequisField } from "@/lib/formation-prerequis";
 import { ApiError, apiFetch, apiErrorMessage, isAbortError } from "@/lib/api-client";
+import { CONTACT_INSCRIPTION, DELAI_INSCRIPTION_JOURS_OUVRES } from "@/lib/inscription-delai";
 
 interface PublicSession {
   id: string;
@@ -13,6 +14,8 @@ interface PublicSession {
   horaires: string;
   capacite: number;
   placesRestantes: number;
+  // false = début trop proche : inscription par téléphone seulement
+  inscriptionEnLigne: boolean;
 }
 
 interface PublicFormation {
@@ -170,28 +173,40 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [success, setSuccess] = useState<{ opcoDetecte: string | null } | null>(null);
+  const [success, setSuccess] = useState<{ opcoDetecte: string | null; traineeId: string } | null>(null);
+  // Saisie à la main par l'équipe (?manuel=1) : confirmé par l'API, qui vérifie
+  // le compte EVA. Lève le délai d'inscription en ligne.
+  const [manuel, setManuel] = useState(false);
   const [prerequisSchema, setPrerequisSchema] = useState<PrerequisField[]>([]);
 
   useEffect(() => {
     const ac = new AbortController();
-    apiFetch<{ formation: PublicFormation; sessions: PublicSession[]; prerequisSchema?: PrerequisField[] }>(
-      `/api/public/formations/${encodeURIComponent(code)}`,
+    const demandeManuel = new URLSearchParams(window.location.search).get("manuel") === "1";
+    apiFetch<{
+      manuel: boolean;
+      formation: PublicFormation;
+      sessions: PublicSession[];
+      prerequisSchema?: PrerequisField[];
+    }>(
+      `/api/public/formations/${encodeURIComponent(code)}${demandeManuel ? "?manuel=1" : ""}`,
       { signal: ac.signal }
     )
       .then((data) => {
+        setManuel(data.manuel);
         setFormation(data.formation);
         setSessions(data.sessions);
         setPrerequisSchema(Array.isArray(data.prerequisSchema) ? data.prerequisSchema : []);
         if (data.sessions.length > 0) {
           // Si l'URL a un ?session=<id> et que cette session est dans la liste,
           // on la pré-sélectionne. Sinon on prend la première session DISPONIBLE
-          // (places restantes > 0), à défaut la première chronologiquement.
+          // en ligne (places restantes > 0, début pas trop proche), à défaut la
+          // première avec des places, à défaut la première chronologiquement.
           // Les sessions arrivent déjà triées par date croissante (API publique).
           const fromUrl = preselectSessionId
             ? data.sessions.find((s: PublicSession) => s.id === preselectSessionId)
             : null;
-          const premiereDispo = data.sessions.find((s: PublicSession) => s.placesRestantes > 0);
+          const avecPlaces = data.sessions.filter((s: PublicSession) => s.placesRestantes > 0);
+          const premiereDispo = avecPlaces.find((s: PublicSession) => s.inscriptionEnLigne) ?? avecPlaces[0];
           const chosen = fromUrl ?? premiereDispo ?? data.sessions[0];
           setForm((prev) => ({ ...prev, sessionId: chosen.id }));
         }
@@ -220,12 +235,17 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
 
   const reco = recommendedFinancement(form.inscriptionType, form.statutActuel);
 
+  const selectedSession = sessions.find((s) => s.id === form.sessionId) ?? null;
+  // Session trop proche : on remplace le formulaire par l'invitation à appeler.
+  const parTelephone = Boolean(selectedSession && !selectedSession.inscriptionEnLigne && !manuel);
+
   function validateClientSide(): string | null {
     // Formulaire volontairement peu bloquant : on n'exige que la session,
     // l'identité (via `required` HTML sur prénom/nom/email) et le consentement
     // RGPD. Le reste (téléphone, statut, financement, infos entreprise,
     // pré-requis…) peut être laissé vide et complété plus tard avec le stagiaire.
     if (!form.sessionId) return "Choisissez une session";
+    if (parTelephone) return "Cette session n'est plus ouverte aux inscriptions en ligne";
     if (!form.consentementRgpd) return "Vous devez accepter le traitement de vos données (RGPD)";
     return null;
   }
@@ -242,11 +262,11 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
     setFieldErrors({});
     setSubmitting(true);
     try {
-      const data = await apiFetch<{ opcoDetecte: string | null }>("/api/public/inscriptions", {
+      const data = await apiFetch<{ opcoDetecte: string | null; traineeId: string }>("/api/public/inscriptions", {
         method: "POST",
-        body: form,
+        body: { ...form, manuel },
       });
-      setSuccess({ opcoDetecte: data.opcoDetecte });
+      setSuccess({ opcoDetecte: data.opcoDetecte, traineeId: data.traineeId });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       // Erreurs de validation zod : le serveur renvoie un tableau issues
@@ -301,10 +321,13 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold" style={{ color: "#1f2244" }}>Inscription envoyée ✓</h1>
+          <h1 className="text-2xl font-bold" style={{ color: "#1f2244" }}>
+            {manuel ? "Inscription enregistrée ✓" : "Inscription envoyée ✓"}
+          </h1>
           <p className="mt-3 text-sm font-jetbrains" style={{ color: "#727485" }}>
-            Merci, votre demande pour la formation « {formation.nomLong} » a bien été reçue.
-            Vous recevrez un email de notre équipe sous quelques jours avec le devis et les démarches à suivre.
+            {manuel
+              ? `${form.prenom} ${form.nom} est inscrit·e à la formation « ${formation.nomLong} ». Le mail de confirmation habituel lui a été envoyé.`
+              : `Merci, votre demande pour la formation « ${formation.nomLong} » a bien été reçue. Vous recevrez un email de notre équipe sous quelques jours avec le devis et les démarches à suivre.`}
           </p>
           {success.opcoDetecte && success.opcoDetecte !== "GENERIQUE" && (
             <p className="mt-3 text-xs font-jetbrains" style={{ color: "#9ca3af" }}>
@@ -312,11 +335,11 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
             </p>
           )}
           <a
-            href={resolveRetourUrl(code)}
+            href={manuel ? `/admin/formations/trainees/${success.traineeId}` : resolveRetourUrl(code)}
             className="inline-block mt-6 px-5 py-2.5 rounded-full text-sm font-semibold"
             style={{ backgroundColor: "#1f2244", color: "white", textDecoration: "none" }}
           >
-            ← Retourner sur le site
+            {manuel ? "Ouvrir la fiche stagiaire" : "← Retourner sur le site"}
           </a>
         </div>
       </div>
@@ -324,7 +347,6 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
   }
 
   const totalSections = 6;
-  const selectedSession = sessions.find((s) => s.id === form.sessionId) ?? null;
 
   return (
     <div className="min-h-screen py-10 px-4" style={{ backgroundColor: "#f8fafc" }}>
@@ -341,6 +363,13 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
             <FormationDescription description={formation.description} />
           )}
         </div>
+
+        {manuel && (
+          <div className="mb-4 p-3 rounded-lg text-sm font-jetbrains" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
+            <strong>Saisie à la main.</strong> Le délai de {DELAI_INSCRIPTION_JOURS_OUVRES} jours ouvrés ne s&apos;applique pas.
+            Le stagiaire recevra le mail de confirmation habituel.
+          </div>
+        )}
 
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-800 text-sm font-jetbrains">{error}</div>
@@ -409,16 +438,24 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
                             Du {fmtDateFr(s.dateDebut)} au {fmtDateFr(s.dateFin)}
                             {s.lieu ? ` — ${s.lieu}` : ""}
                             {" — "}
-                            {s.placesRestantes > 0
-                              ? `${s.placesRestantes} place${s.placesRestantes > 1 ? "s" : ""}`
-                              : "complète"}
+                            {s.placesRestantes === 0
+                              ? "complète"
+                              : !s.inscriptionEnLigne && !manuel
+                                ? "inscription par téléphone"
+                                : `${s.placesRestantes} place${s.placesRestantes > 1 ? "s" : ""}`}
                           </option>
                         ))}
                       </select>
                     </div>
                   )}
+                  {parTelephone && (
+                    <InscriptionParTelephone
+                      autreDate={sessions.some((s) => s.inscriptionEnLigne && s.placesRestantes > 0)}
+                    />
+                  )}
                 </div>
 
+                {!parTelephone && (<>
                 {/* Identité */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Prénom" error={fieldErrors.prenom} required>
@@ -546,9 +583,11 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
                     </div>
                   )}
                 </div>
+                </>)}
               </div>
             </Section>
 
+            {!parTelephone && (<>
             {/* === Section 2 : Facturation (contenu varie selon le type) === */}
             <Section
               number={2}
@@ -678,8 +717,10 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
                   required
                 />
                 <span className="text-sm" style={{ color: "#1f2244" }}>
-                  J&apos;accepte que mes données soient utilisées dans le cadre de ma demande de formation
-                  conformément au RGPD. <span className="text-red-500">*</span>
+                  {manuel
+                    ? "Le stagiaire accepte, au téléphone, que ses données soient utilisées dans le cadre de sa demande de formation conformément au RGPD."
+                    : "J'accepte que mes données soient utilisées dans le cadre de ma demande de formation conformément au RGPD."}{" "}
+                  <span className="text-red-500">*</span>
                 </span>
               </label>
             </Section>
@@ -690,12 +731,13 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
               className="w-full py-3 rounded-full font-semibold text-white disabled:opacity-50 transition-opacity cursor-pointer"
               style={{ backgroundColor: "#1f2244" }}
             >
-              {submitting ? "Envoi en cours..." : "Envoyer ma demande d'inscription"}
+              {submitting ? "Envoi en cours..." : manuel ? "Enregistrer l'inscription" : "Envoyer ma demande d'inscription"}
             </button>
 
             <p className="text-xs text-center font-jetbrains" style={{ color: "#9ca3af" }}>
               Vos données sont utilisées uniquement pour le traitement de votre inscription, conformément au RGPD.
             </p>
+            </>)}
           </form>
         )}
 
@@ -716,6 +758,38 @@ export default function PublicInscriptionPage({ params }: { params: Promise<{ co
           }
         `}</style>
       </div>
+    </div>
+  );
+}
+
+/** Remplace le formulaire quand la session débute trop tôt pour une inscription en ligne. */
+function InscriptionParTelephone({ autreDate }: { autreDate: boolean }) {
+  return (
+    <div className="mt-3 p-4 rounded-xl border" style={{ borderColor: "#fcd34d", backgroundColor: "#fffbeb" }} role="status">
+      <p className="font-semibold text-sm" style={{ color: "#92400e" }}>
+        Cette session commence bientôt : inscription par téléphone
+      </p>
+      <p className="mt-2 text-sm" style={{ color: "#374151" }}>
+        Les inscriptions en ligne ferment {DELAI_INSCRIPTION_JOURS_OUVRES} jours ouvrés avant le début de la formation.
+        Appelez-nous : nous verrons ensemble si vous pouvez encore la rejoindre.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <a
+          href={`tel:${CONTACT_INSCRIPTION.telephoneLien}`}
+          className="inline-block px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap"
+          style={{ backgroundColor: "#1f2244", color: "white", textDecoration: "none" }}
+        >
+          Appeler le {CONTACT_INSCRIPTION.telephone}
+        </a>
+        <a href={`mailto:${CONTACT_INSCRIPTION.email}`} className="text-sm underline" style={{ color: "#1f2244" }}>
+          {CONTACT_INSCRIPTION.email}
+        </a>
+      </div>
+      {autreDate && (
+        <p className="mt-3 text-sm" style={{ color: "#374151" }}>
+          Vous pouvez aussi choisir une date plus lointaine dans la liste ci-dessus.
+        </p>
+      )}
     </div>
   );
 }

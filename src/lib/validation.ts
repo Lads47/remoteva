@@ -250,6 +250,10 @@ export const publicInscriptionSchema = z
     // Pré-requis : objet libre (clés/valeurs spécifiques à la formation)
     prerequis: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional().default({}),
 
+    // Saisie à la main par l'équipe après un appel (inscription de dernière
+    // minute). Ignoré sans session EVA : la route vérifie les droits.
+    manuel: z.boolean().optional().default(false),
+
     // Consentement RGPD (seul élément vraiment obligatoire avec identité + session)
     consentementRgpd: z.literal(true, { message: "Consentement RGPD requis" }),
   });
